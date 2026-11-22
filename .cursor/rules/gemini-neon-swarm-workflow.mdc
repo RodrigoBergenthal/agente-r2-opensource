@@ -1,0 +1,25 @@
+---
+description: Rodrigo workflow — Cursor gera prompts; Gemini Neon (swarm) executa
+alwaysApply: true
+---
+
+# Workflow: Cursor prompt → Gemini Neon swarm
+
+Rodrigo’s preferred coding workflow for Jarvis 3.0:
+
+1. **Cursor (this agent)** generates a focused, ready-to-paste **prompt** (usually under `docs/JARVIS_3.0_PROMPT_*.md` with a §0 copy block).
+2. **Rodrigo** pastes that prompt into **Gemini Neon in swarm mode** to implement/fix/review.
+3. Cursor should **not** implement large fatias (P1+) by default — only when Rodrigo explicitly says to finish WIP here, hotfix de campo urgente, or “faz tu”.
+
+## When Rodrigo says “vamos continuar” / next slice
+
+- Default: write/update the prompt for the next micro-fatia and stop.
+- Include: mission, workspace path, Opção B (`jarvis3/` only), files in scope, do-not-regress list, acceptance checklist, “sem commit unless asked”.
+- Prefer **one fatia per prompt**; Neon may use swarm internally.
+- Point at living docs: `docs/JARVIS_3.0_STATUS.md`, `ROADMAP.md`, `PROMPTS_PROXIMA_SESSAO.md`.
+
+## Exceptions (Cursor may code directly)
+
+- Urgent Golden Path / voice field hotfixes while Rodrigo is testing.
+- Rodrigo explicitly asks to finish incomplete local WIP before a Gemini review.
+- Tiny doc/status checkbox updates after Rodrigo confirms pass/fail.

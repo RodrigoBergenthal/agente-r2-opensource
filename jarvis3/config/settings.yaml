@@ -1,0 +1,59 @@
+# Jarvis 3.0 — Runtime Settings (versionable, zero secrets)
+version: 1
+
+audio:
+  profile: "notebook_headset"
+  auto_switch: false
+  profiles:
+    - notebook_headset
+    - speakers
+  chunk_ms: 20
+  playback_slice_ms: 50
+
+voice:
+  stall_timeout_s: 35
+  barge_in:
+    # Voice energy barge-in OFF by default: echo from speakers/open mic was
+    # cutting Jarvis mid-sentence. Interrupt with "para"/"chega" or ESC.
+    # Set voice_enabled: true only after calibrating headset isolation.
+    voice_enabled: false
+    required_speech_blocks: 6
+    # Local EchoGuard stop while mic is muted to Live (keeps "Para" working).
+    # Stricter than voice_enabled; does not stream echo upstream.
+    local_stop_enabled: true
+    local_stop_blocks: 8
+    hotkey_interrupt: "ESC"
+    hotkey_mute: "F4"
+    tail_ms: 250
+    # Never stream mic to Live while Jarvis speaks (avoids Live self-interrupt).
+    stream_mic_while_speaking: false
+
+jobs:
+  max_concurrent_jobs_total: 4
+  max_queued_per_workspace: 3
+  cancel_grace_s: 5
+  default_notify: "voice+hud"
+
+confirm:
+  voice_ttl_s: 45
+
+ledger:
+  dir: "data/ledger"
+  fsync_critical: true
+
+telemetry:
+  enabled: true
+  dir: "data/telemetry"
+
+hud:
+  avatar_3d: false
+
+dashboard:
+  enabled: false
+
+live:
+  models:
+    - "gemini-3.1-flash-live-preview"
+    - "gemini-2.5-flash-native-audio-preview-12-2025"
+  voice_name: "Puck"
+  reply_language: "pt-BR"

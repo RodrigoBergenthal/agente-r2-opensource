@@ -1,0 +1,49 @@
+# Jarvis 3.0 — Google platform connectors (versionable, zero secrets)
+version: 1
+
+# OAuth desktop client JSON lives OUTSIDE the repo (see secrets_dir).
+# Never commit oauth_client.json or token.json.
+oauth:
+  enabled: true
+  # LOCALAPPDATA\Jarvis3\secrets by default when empty
+  secrets_dir: ""
+  client_secrets_filename: "oauth_client.json"
+  token_filename: "token.json"
+  # Decisão #4:A — só Drive no P1.1
+  scopes:
+    - "https://www.googleapis.com/auth/drive.file"
+  include_granted_scopes: true
+
+drive:
+  enabled: true
+  # Dedicated root folder created/owned by Jarvis under My Drive (drive.file).
+  # Spaces are natively supported in Drive v3 q= queries (escaped in drive.py).
+  root_folder_name: "Jarvis 3.0"
+  subfolders:
+    memory: "memory"
+    research: "research"
+    plans: "plans"
+    artifacts: "artifacts"
+  # Absolute hard block — never upload these basenames / patterns
+  deny_basenames:
+    - ".env"
+    - ".env.local"
+    - "api_keys.json"
+    - "oauth_client.json"
+    - "token.json"
+    - "credentials.json"
+    - "service_account.json"
+  deny_substrings:
+    - "AIza"
+    - "sk-"
+    - "BEGIN PRIVATE KEY"
+    - "GEMINI_API_KEY"
+    - "refresh_token"
+
+calendar:
+  enabled: true
+  calendar_id: "primary"
+  timezone: "America/Sao_Paulo"
+  default_duration_min: 60
+  scopes:
+    - "https://www.googleapis.com/auth/calendar.events"

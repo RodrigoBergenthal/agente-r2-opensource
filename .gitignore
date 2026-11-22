@@ -1,0 +1,25 @@
+# Secrets
+.env
+.env.*
+!.env.example
+config/api_keys.json
+oauth_client.json
+token.json
+credentials.json
+service_account.json
+
+# Runtime state and artifacts
+data/
+.jarvis_runtime/
+*.log
+
+# Python / tests / virtualenvs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/

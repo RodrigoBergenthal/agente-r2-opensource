@@ -1,0 +1,41 @@
+docs/JARVIS_3.0_AUDITORIA_2.0.md
+
+# Auditoria Jarvis 2.0 & Matriz de Portabilidade
+
+Este documento analisa o estado atual do Jarvis 2.0 (`jarvis2.0/Mark-LVI-main/`) para viabilizar a **Opção B**: criação de um núcleo 3.0 novo e portabilidade seletiva de componentes melhorados.
+
+## 1. Inventário e Matriz de Decisão
+
+| Componente 2.0 | Localização (aproximada) | Uso Real | Decisão | Ação 3.0 / Notas |
+| :--- | :--- | :--- | :--- | :--- |
+| `main.py` | Raiz | Crítico | **Redesenhar no núcleo** | Fluxo Live, loop de tools e keep-alive serão absorvidos pelo novo `Voice host`. |
+| `prompt.txt` | `core/` | Crítico | **Redesenhar no núcleo** | Protocolo do orquestrador precisa ser enxuto e adaptado para modos Companion/Foreman. |
+| `session_memory.py` | `memory/` | Alto | **Matar** | Substituir por `session ledger` durável (local + Drive). |
+| `cursor_agent.py` | `actions/` | Alto | **Portar melhorado** | Especialista de código; precisa de status, cancel limpo e anti-debounce. |
+| `web_research.py` | `actions/` | Alto | **Portar melhorado** | Integrar com Google Grounding; resolver ambiguidade; cache. |
+| `browser_control.py` | `actions/` | Médio | **Portar melhorado** | Mover para container; Playwright; persistir sessão útil. |
+| `agent_desktop.py`| `actions/` | Médio | **Portar melhorado** | Pipeline pt-BR para input; menos fallback cego. |
+| `project_context.py`| `actions/` | Alto | **Portar melhorado** | Essencial para Cursor; mover contrato para o núcleo. |
+| `ui.py` / `dashboard` | `ui/`, Raiz | Baixo | **Matar** | Nova UI mínima HUD no núcleo; arrastar monólito atual é inviável. |
+| `AGENTS.md` | Raiz | N/A | **Matar** | Regras de threading antigas; núcleo novo gerencia jobs/concocorrência. |
+| `planejamento...` | Raiz | N/A | **Matar** | Conteúdo absorvido no brief 3.0. |
+
+## 2. Riscos Críticos Identificados
+
+1.  **Threading e Qt:** O 2.0 mistura loop de voz com UI (Qt), causando travamentos. O núcleo 3.0 **deve** separar estritamente a voz do processamento pesado via Jobs/Workers.
+2.  **Silêncio Mid-Tool:** A Live API 2.0 bloqueia ou reconecta se uma ferramenta demorar. O 3.0 precisa de feedback assíncrono (HUD/Nudge) sem injetar áudio inapropriado.
+3.  **Barge-in:** Atualmente desligado por problemas de echo. Requer EchoGuard calibrado e detecção local imediata de comandos como "para".
+4.  **Acentuação pt-BR:** O input simulado é ASCII e falha em pt-BR. Necessário pipeline Unicode para clipboard/type.
+
+## 3. Top 10 Priority Ports (Ordem de Execução)
+
+1.  `project_context` (Contexto de repositório)
+2.  `cursor_agent` (Código CLI)
+3.  `web_research` (Pesquisa web)
+4.  `agent_desktop` (Interação desktop com pt-BR corrigido)
+5.  `browser_control` (Navegação em container)
+6.  Google Drive Connector (Sincronização de Ledger)
+7.  Hermes Adapter
+8.  OpenBot Adapter
+9.  Google Calendar
+10. Home Automation Adapter

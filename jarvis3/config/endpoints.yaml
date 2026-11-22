@@ -1,0 +1,100 @@
+# config/endpoints.yaml — Transportes, Auth, Timeouts e Healthcheck
+# Segredos NUNCA são gravados aqui; use ${ENV_VAR} (carregado de .env / Windows Keyring).
+version: 1
+
+endpoints:
+  hermes_squad:
+    transport: "http_rest"               # http_rest | websocket | cli_subprocess
+    base_url: "${HERMES_BASE_URL:-http://127.0.0.1:8780}"
+    routes:
+      start: "POST /v1/jobs"
+      status: "GET /v1/jobs/{external_ref}"
+      events_sse: "GET /v1/jobs/{external_ref}/events"   # opcional; se ausente usa polling
+      cancel: "POST /v1/jobs/{external_ref}/cancel"
+      result: "GET /v1/jobs/{external_ref}/result"
+    auth:
+      type: "bearer"                     # none | bearer | api_key_header
+      token_env: "HERMES_API_TOKEN"
+    timeouts:
+      connect_s: 5
+      request_s: 15
+      first_event_s: 30
+      hard_job_s: 1800
+      cancel_grace_s: 10
+    polling:
+      interval_s: 3                      # usado apenas se events_sse não estiver disponível
+      backoff_max_s: 15
+    healthcheck:
+      path: "GET /health"
+      timeout_s: 3
+      interval_s: 60
+      unhealthy_after_failures: 2
+
+  openbot_builder:
+    transport: "http_rest"
+    base_url: "${OPENBOT_BASE_URL:-http://127.0.0.1:8781}"
+    routes:
+      start: "POST /v1/jobs"
+      status: "GET /v1/jobs/{external_ref}"
+      cancel: "POST /v1/jobs/{external_ref}/cancel"
+      result: "GET /v1/jobs/{external_ref}/result"
+    auth:
+      type: "api_key_header"
+      header_name: "X-OpenBot-Key"
+      token_env: "OPENBOT_API_KEY"
+    timeouts:
+      connect_s: 5
+      request_s: 15
+      first_event_s: 30
+      hard_job_s: 1800
+      cancel_grace_s: 10
+    polling:
+      interval_s: 3
+      backoff_max_s: 15
+    healthcheck:
+      path: "GET /health"
+      timeout_s: 3
+      interval_s: 60
+      unhealthy_after_failures: 2
+
+  docs_bot:
+    transport: "http_rest"
+    base_url: "${DOCS_BOT_BASE_URL:-http://127.0.0.1:8782}"
+    routes:
+      start: "POST /v1/jobs"
+      status: "GET /v1/jobs/{external_ref}"
+      cancel: "POST /v1/jobs/{external_ref}/cancel"
+      result: "GET /v1/jobs/{external_ref}/result"
+    auth:
+      type: "none"
+    timeouts:
+      connect_s: 5
+      request_s: 15
+      first_event_s: 15
+      hard_job_s: 300
+      cancel_grace_s: 5
+    polling:
+      interval_s: 2
+      backoff_max_s: 10
+    healthcheck:
+      path: "GET /health"
+      timeout_s: 3
+      interval_s: 60
+      unhealthy_after_failures: 2
+
+  home_bot:
+    transport: "http_rest"
+    base_url: "http://homeassistant.local:8123"
+    auth:
+      type: "bearer"
+      token_env: "HOME_ASSISTANT_TOKEN"
+    timeouts:
+      connect_s: 3
+      request_s: 10
+      hard_job_s: 20
+      cancel_grace_s: 3
+    healthcheck:
+      path: "GET /api/"
+      timeout_s: 3
+      interval_s: 120
+      unhealthy_after_failures: 3

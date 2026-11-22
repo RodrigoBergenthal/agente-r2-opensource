@@ -1,0 +1,137 @@
+# config/teams.yaml — Roteamento de Equipas e Adapters do Jarvis 3.0
+# ZERO segredos neste arquivo. Use ${ENV_VAR} (carregado de .env / Windows Keyring).
+version: 1
+
+defaults:
+  notify: "voice+hud"           # hud_only | voice+hud | silent_until_asked
+  cancel_grace_s: 5
+  healthcheck_on_start: true
+
+teams:
+  # 1. Especialista de código local (Google-first + fallback Cursor)
+  code_repo:
+    enabled: true
+    adapter: "code_agent"
+    primary_backend: "antigravity"
+    fallback_backend: "cursor"
+    auto_fallback_on:
+      - "backend_unavailable"
+      - "auth_error"
+      - "sdk_not_installed"
+      - "execution_error"      # AntigravityExecutionError mid ask/plan → cursor
+      - "progress_stall"       # Sem progresso/tool_call após progress_stall_s → cursor
+    modes:
+      ask:
+        risk_level: 0
+        read_only: true
+        timeout_s: 360
+      plan:
+        risk_level: 0
+        read_only: true
+        timeout_s: 480
+      edit:
+        risk_level: 1           # exige confirmação por voz (Nível 1)
+        read_only: false
+        workspace_lock: "exclusive"
+        timeout_s: 600
+    backends:
+      antigravity:
+        transport: "sdk_python" # google-antigravity (LocalAgentConfig / CapabilitiesConfig)
+        stream_thoughts: true   # alimenta job_progress no HUD
+        progress_stall_s: 30    # soft watchdog sem chunks/tool_calls → failover para cursor
+        cli_fallback_bin: "agy" # opcional quando agy estiver no PATH
+        system_instructions: >-
+          Workspace Jarvis 3.0: entrypoint jarvis3/app.py (py -m jarvis3.app).
+          Ignore jarvis2.0/ e Jarvis_base/ (legado congelado). Nunca aponte
+          Mark-LVI-main/main.py como arquivo principal do 3.0. Em ask, cite
+          caminhos sob jarvis3/ e finalize com FINISH em seguida.
+      cursor:
+        transport: "cli_subprocess"
+        command: "powershell.exe"
+        script_path: "${CURSOR_AGENT_PS1:-C:/Users/Rodrigo Bergenthal/AppData/Local/cursor-agent/agent.ps1}"
+        ask_model: "composer-2.5-fast"
+    notify: "voice+hud"
+
+  # 2. Construção de apps / projetos completos (Equipas externas)
+  build_app:
+    enabled: true               # ativado no P1 assim que endpoints forem preenchidos
+    primary: "hermes_squad"
+    secondary: "openbot_builder"
+    failover_when_unhealthy: true
+    risk_level: 1               # confirmação por voz antes de iniciar build
+    workspace_lock: "exclusive"
+    timeout_s: 1800
+    notify: "voice+hud"
+
+  # 3. Leitura, resumo e síntese de documentos longos
+  read_docs:
+    enabled: true
+    primary: "docs_bot"
+    fallback: "google_file_api" # usa Gemini File API / Context Cache quando configurado
+    risk_level: 0
+    workspace_lock: "none"
+    timeout_s: 300
+    notify: "voice+hud"
+
+  # 4. Automação residencial
+  home_automation:
+    enabled: false              # habilitar no P2
+    primary: "home_bot"
+    provider: "home_assistant"
+    risk_level: 0               # ações de segurança (fechadura/alarme) sobem para Nível 1/2
+    workspace_lock: "none"
+    timeout_s: 20
+    notify: "voice+hud"
+
+  # 5. Compute elástico remoto na conta Google AI Pro (SLOT RESERVADO NO P0)
+  remote_compute:
+    enabled: false              # P0 = slot reservado no contrato; build no P1/P2
+    primary: "colab"
+    job_type: "remote_notebook"
+    artifact_bridge: "google_drive"
+    drive_folder: "Jarvis3/colab_jobs"
+    risk_level: 1               # só roda por pedido explícito ("roda isso no Colab")
+    workspace_lock: "none"
+    timeout_s: 3600
+    notify: "voice+hud"
+
+# Adapters core do host/container que obedecem ao mesmo BaseAdapter
+core_adapters:
+  web_research:
+    enabled: true
+    transport: "in_process_async"
+    use_google_grounding: true
+    risk_level: 0
+    timeout_s: 90
+  agent_desktop:
+    enabled: true
+    transport: "cli_subprocess"
+    ptbr_pipeline: true
+    resource_lock: "desktop_ui"
+    risk_level: 0               # ações destrutivas sobem para Nível 1/2
+    timeout_s: 60
+  drive_sync:
+    enabled: true               # P1.1 — OAuth Drive (drive.file), zero secrets no Drive
+    transport: "google_drive_api"
+    risk_level: 0
+    timeout_s: 120
+  browser_control:
+    enabled: true               # P1.2: container Docker local isolado (Playwright worker)
+    transport: "container_rpc"
+    rpc_url: "${BROWSER_RPC_URL:-http://127.0.0.1:8765}"
+    ptbr_pipeline: true
+    resource_lock: "browser_profile"
+    risk_level: 0
+    timeout_s: 120
+  calendar_sync:
+    enabled: true               # P1.4 — Google Calendar (calendar.events incremental)
+    transport: "google_calendar_api"
+    risk_level: 0
+    modes:
+      status:
+        risk_level: 0
+      list_events:
+        risk_level: 0
+      create_event:
+        risk_level: 1           # exige confirmação por voz (Nível 1)
+    timeout_s: 60

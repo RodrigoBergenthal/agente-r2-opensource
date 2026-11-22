@@ -1,0 +1,25 @@
+services:
+  browser-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: jarvis3-browser-worker
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - jarvis3_browser_profile:/data/browser_profile
+    environment:
+      BROWSER_PROFILE_DIR: /data/browser_profile
+      BROWSER_HEADLESS: "true"
+      BROWSER_PORT: "8765"
+    mem_limit: 1536m
+    cpus: 2.0
+    shm_size: 512m
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  jarvis3_browser_profile:
+    name: jarvis3_browser_profile
