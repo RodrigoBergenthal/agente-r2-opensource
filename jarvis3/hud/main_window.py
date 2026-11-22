@@ -35,8 +35,6 @@ from PyQt6.QtWidgets import (
 
 from jarvis3.hud.bridge import QtUiBridge
 from jarvis3.hud.island_window import DynamicIslandWindow
-
-logger = logging.getLogger(__name__)
 from jarvis3.hud.events import (
     AudioLevelSample,
     ConfirmRequested,
@@ -63,6 +61,8 @@ from jarvis3.hud.widgets import (
     ProjectBadge,
     VoiceBar,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class HudMainWindow(QMainWindow):

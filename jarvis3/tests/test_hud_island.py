@@ -320,8 +320,10 @@ def test_confirm_inline_lock_approve_deny_resolved_and_fail_closed_timeout(
         assert island.has_pending_confirm is True
         assert island._confirm_timer.isActive() is True
 
-        # Wait past the 1s deadline so the 1Hz QTimer expires naturally
-        _drain_qt_events(1250)
+        # Wait past the 1s deadline so the 1Hz QTimer expires naturally (bounded polling)
+        deadline = time.monotonic() + 2.0
+        while island.has_pending_confirm and time.monotonic() < deadline:
+            _drain_qt_events(50)
         assert island.has_pending_confirm is False
         assert island.confirm_card.isHidden()
         assert island._confirm_timer.isActive() is False
@@ -339,6 +341,46 @@ def test_confirm_inline_lock_approve_deny_resolved_and_fail_closed_timeout(
         _drain_qt_events()
         assert island.has_pending_confirm is False
         assert dispatched[-1] == ResolveConfirm(request_id="req-isl-zero", approved=False)
+    finally:
+        island.close()
+
+
+def test_confirm_inline_deterministic_clock_fail_closed(qapp: QApplication) -> None:
+    now = [100.0]
+    bridge = QtUiBridge()
+    dispatched: list[UiCommand] = []
+    bridge.set_command_handler(dispatched.append)
+
+    island = DynamicIslandWindow(bridge, clock=lambda: now[0])
+    try:
+        assert island._confirm_timer.timerType() == Qt.TimerType.PreciseTimer
+
+        island.handle_ui_event(
+            ConfirmRequested(
+                request_id="req-det-1",
+                summary="Ação determinística",
+                source="voice",
+                timeout_s=3.0,
+            )
+        )
+        assert island.has_pending_confirm is True
+        assert island._confirm_timer.isActive() is True
+        assert "3s" in island.confirm_meta_label.text()
+
+        # Advance 1s -> still pending, countdown updates to 2s
+        now[0] = 101.0
+        island._on_confirm_tick()
+        assert island.has_pending_confirm is True
+        assert "2s" in island.confirm_meta_label.text()
+        assert dispatched == []
+
+        # Sub-50ms early tick before deadline (delta=0.04 <= 0.05) -> fails closed immediately
+        now[0] = 102.96
+        island._on_confirm_tick()
+        assert island.has_pending_confirm is False
+        assert island.confirm_card.isHidden()
+        assert island._confirm_timer.isActive() is False
+        assert dispatched == [ResolveConfirm(request_id="req-det-1", approved=False)]
     finally:
         island.close()
 

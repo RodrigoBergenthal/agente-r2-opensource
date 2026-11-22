@@ -24,7 +24,7 @@ import math
 import sys
 import time
 from collections import deque
-from typing import Any
+from typing import Any, Callable
 
 from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
@@ -123,10 +123,12 @@ class DynamicIslandWindow(QWidget):
         *,
         parent: QWidget | None = None,
         top_margin: int = 8,
+        clock: Callable[[], float] | None = None,
     ) -> None:
         super().__init__(parent)
         self.bridge: UiBridgeProtocol = bridge if bridge is not None else NullUiBridge()
         self._top_margin = max(0, int(top_margin))
+        self._clock: Callable[[], float] = clock if clock is not None else time.monotonic
 
         self._expanded: bool = False
         self._pinned_by_click: bool = False
@@ -164,6 +166,7 @@ class DynamicIslandWindow(QWidget):
 
         # Single 1Hz timer — active ONLY while a confirmation is pending
         self._confirm_timer = QTimer(self)
+        self._confirm_timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._confirm_timer.setInterval(1000)
         self._confirm_timer.timeout.connect(self._on_confirm_tick)
 
@@ -547,7 +550,7 @@ class DynamicIslandWindow(QWidget):
 
         self._pending_confirm_id = event.request_id
         self._pending_confirm_source = (event.source or "voice").strip()
-        self._confirm_deadline = time.monotonic() + timeout_s
+        self._confirm_deadline = self._clock() + timeout_s
         self._confirm_remaining_s = max(1, int(math.ceil(timeout_s)))
 
         self.confirm_summary_label.setText(event.summary or "Confirmar ação destrutiva?")
@@ -556,8 +559,7 @@ class DynamicIslandWindow(QWidget):
         self.capsule.setProperty("confirmPending", True)
         self._repolish(self.capsule)
 
-        if not self._confirm_timer.isActive():
-            self._confirm_timer.start()
+        self._confirm_timer.start()
 
         self.set_expanded(True)
         self._sync_geometry()
@@ -571,12 +573,12 @@ class DynamicIslandWindow(QWidget):
         if self._pending_confirm_id is None:
             self._confirm_timer.stop()
             return
-        remaining = int(math.ceil(self._confirm_deadline - time.monotonic()))
-        if remaining <= 0:
-            # Fail-closed on timeout expiration
+        delta = self._confirm_deadline - self._clock()
+        if delta <= 0.05:
+            # Fail-closed on timeout expiration (absorbs sub-50ms timer jitter)
             self._resolve_confirm(False)
             return
-        self._confirm_remaining_s = remaining
+        self._confirm_remaining_s = max(1, int(math.ceil(delta)))
         self._update_confirm_meta_label()
 
     def _update_confirm_meta_label(self) -> None:
@@ -645,6 +647,12 @@ class DynamicIslandWindow(QWidget):
     def closeEvent(self, event: QCloseEvent) -> None:
         if self._confirm_timer.isActive():
             self._confirm_timer.stop()
+        app = QGuiApplication.instance()
+        if isinstance(app, QGuiApplication):
+            try:
+                app.primaryScreenChanged.disconnect(self._on_primary_screen_changed)
+            except (TypeError, RuntimeError):
+                pass
         self._bind_screen(None)
         event.accept()
 
