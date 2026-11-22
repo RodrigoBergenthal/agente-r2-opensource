@@ -9,10 +9,11 @@
 **Browser campo:** P1.2b–d **PASS** (2026-11-21).  
 **Áudio TTS playback:** hotfix writer bloqueante — **field PASS** (review Neon opcional; não bloqueia P1).  
 **Field smoke Drive+Calendar:** **BLOCKED / deferred** — pasta `%LOCALAPPDATA%\Jarvis3\secrets\` já existe; `oauth_client.json` ainda em falta (Rodrigo: *"depois pegamos essa credencial"*). Sem fake credentials. **Permanece na pipeline** (campo).  
-**Próximo passo ativo (pipeline):** Google OAuth smoke quando `oauth_client.json` existir; senão **P2 Colab real ONLY** depois do smoke (ou quando Rodrigo puxar Colab). Coucou-parity **deferred / sob demanda**.  
+**Próxima sessão (docs):** **DOC HYGIENE** — inventário keep/archive de prompts `.md` obsoletos + mds stale (`docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md`); **sem delete nesta noite** — amanhã decidir archive vs delete.  
+**Próximo passo ativo (código/pipeline):** Google OAuth smoke quando `oauth_client.json` existir; senão **P2 Colab real ONLY** depois do smoke (ou quando Rodrigo puxar Colab). Coucou-parity **deferred / sob demanda**.  
 **Próximo passo P1 campo:** dropar `oauth_client.json` → `authorize_interactive` → smoke voz Drive + Calendar.  
-**Fila Rodrigo (2026-11-21, atualizada):** ① **Dynamic Island MVP (Fatia 1) — FIELD OK** → ①b **Island hygiene audit — DONE** → ② Google OAuth smoke (quando creds) → ③ **P2: Colab real ONLY** (após smoke PASS; casa/HA **deferred**) → ④ chips/phone dashboard opcional → ⑤ **P3**.  
-**DO NOW:** OAuth smoke se credencial pronta; senão P2 Colab real ONLY quando puxar. Coucou-parity = **deferred / sob demanda** (não filar).  
+**Fila Rodrigo (2026-11-21, atualizada):** ⓪ **DOC HYGIENE** (amanhã; prompts DONE → `docs/archive/prompts/` ou delete) → ① Island MVP **FIELD OK** / hygiene **DONE** → ② Google OAuth smoke (quando creds) → ③ **P2: Colab real ONLY** → ④ chips/phone opcional → ⑤ **P3**.  
+**DO NOW (amanhã):** colar `docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md` §0 (Neon ou Cursor) — listar KEEP vs ARCHIVE; mover/apagar só após OK do Rodrigo. Depois: OAuth se creds / P2 Colab.  
 **Nota teste:** `test_confirm_inline_*` **resolvido** (`PreciseTimer` + `delta <= 0.05` + `clock` injetável + polling limitado; 5/5 consecutivo + 356/356 na suíte completa).  
 **Resume OAuth (one-liner, após client JSON no sítio):**  
 `py -c "from jarvis3.google.oauth import GoogleOAuthStore; GoogleOAuthStore().authorize_interactive(); print(GoogleOAuthStore().status())"`  
@@ -141,8 +142,9 @@ Golden Path 8/8 aprovado. **P1.1–P1.4 + P1.2b–d + áudio TTS + Dynamic Islan
 
 | # | Fase | O que | Estado |
 | :---: | --- | --- | --- |
-| **1** | **Dynamic Island MVP (Fatia 1) + Hygiene Audit** | Ambient companion PyQt6 em `jarvis3/hud/` (`MascotWidget` + `DynamicIslandWindow` + toggle + `--hud-mode`) + auditoria 10/10 e fix flaky `test_confirm_inline_*` | **FIELD OK + AUDIT DONE** (Rodrigo *"muito bom"*) — Coucou-parity **deferred / sob demanda** |
-| **2** | **Refine/finish P1 campo** | **Field smoke** Drive + Calendar (OAuth/voz) **BLOCKED** até `oauth_client.json` + `authorize_interactive` | **NEXT** quando creds |
+| **0** | **DOC HYGIENE** | Inventário + archive/delete de `docs/JARVIS_3.0_PROMPT_*.md` DONE e mds stale; KEEP living docs + Island research/hygiene history | **NEXT SESSION** — prompt `docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md` (sem delete sem OK Rodrigo) |
+| **1** | **Dynamic Island MVP (Fatia 1) + Hygiene Audit** | Ambient companion PyQt6 em `jarvis3/hud/` + auditoria 10/10 + fix flaky `test_confirm_inline_*` | **FIELD OK + AUDIT DONE** — Coucou-parity **deferred / sob demanda** |
+| **2** | **Refine/finish P1 campo** | **Field smoke** Drive + Calendar (OAuth/voz) **BLOCKED** até `oauth_client.json` + `authorize_interactive` | Depois de #0 (ou em paralelo se creds) |
 | **3** | **P2: Colab real ONLY** | Só adapter `colab` real; **casa / HA deferred** | Depois de smoke PASS (#2) |
 | **4** | **Dashboard extras** | Chips módulos / phone `dashboard/` isolado | Depois de #2/#3 |
 | **5** | **P3 otimização** | Proativo, jobs recorrentes, telemetria — ROADMAP §P3 | Depois |
@@ -181,4 +183,4 @@ Golden Path 8/8 aprovado. **P1.1–P1.4 + P1.2b–d + áudio TTS + Dynamic Islan
 
 ---
 
-*Documento vivo — Dynamic Island MVP (Fatia 1) FIELD OK; P1.4 DONE; smoke Drive+Calendar BLOCKED → próximo ativo OAuth (creds) ou P2 Colab; Speakers/OS/Gmail/Hermes/island-parity sob demanda.*
+*Documento vivo — Island MVP FIELD OK + hygiene DONE; próxima sessão **DOC HYGIENE** (`PROMPT_DOC_HYGIENE`); depois OAuth (creds) ou P2 Colab; Speakers/OS/Gmail/Hermes/island-parity sob demanda.*

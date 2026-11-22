@@ -1,18 +1,19 @@
 # Jarvis 3.0 — Prompts prontos (próxima sessão)
 
-**Última fatia concluída:** **Dynamic Island MVP (Fatia 1)** — **FIELD OK** (Rodrigo *"muito bom"*, 2026-11-21) + **Island Hygiene Audit DONE** (`docs/JARVIS_3.0_ISLAND_HYGIENE_REPORT.md`; **356 passed**; flaky `test_confirm_inline_*` resolvido). Coucou-parity (agent ticker, richer approve UX, etc.) = **deferred / sob demanda**.  
-**Contexto:** MVP Coucou-inspired shipped em PyQt6 in-tree e auditado (10/10 hygiene PASS). P1.4 Calendar código **DONE**. Browser P1.2b–d + áudio TTS field PASS.  
-**Modelo:** Gemini Neon (**swarm ok**). Opção B: `jarvis3/` + `docs/`. Sem commit unless asked.  
-**Field smoke Drive+Calendar:** **BLOCKED / deferred** — pasta `%LOCALAPPDATA%\Jarvis3\secrets\` existe; `oauth_client.json` **ainda missing**. Sem fake credentials.  
-**Próximo ativo (pipeline):** Google OAuth smoke **quando creds** · senão **P2 Colab real ONLY** depois (Coucou-parity continua **deferred / sob demanda**).  
+**Próxima sessão (amanhã):** **DOC HYGIENE** — colar `docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md` §0 (Neon **ou** Cursor). Inventário keep/archive de prompts DONE + mds stale; **default archive** → `docs/archive/prompts/` (delete só se Rodrigo preferir). **Sem delete nesta noite** — só listar e executar amanhã com OK.  
+**Última fatia concluída (código):** **Dynamic Island MVP (Fatia 1)** — **FIELD OK** + **Island Hygiene Audit DONE** (**356 passed**). Coucou-parity = **deferred / sob demanda**.  
+**Contexto:** P1.1–P1.4 + browser P1.2b–d + áudio TTS field PASS; Island research + hygiene report = histórico útil (KEEP ou `docs/archive/` se Rodrigo quiser).  
+**Modelo:** Gemini Neon (**swarm ok**) ou Cursor. Opção B: `docs/` (+ `docs/archive/` se criar); **não tocar `jarvis3/`** salvo path de doc quebrado. Sem commit unless asked.  
+**Field smoke Drive+Calendar:** **BLOCKED / deferred** — `oauth_client.json` ainda missing.  
+**Depois da higiene (pipeline código):** OAuth smoke **quando creds** · senão **P2 Colab real ONLY**.  
 **Resume OAuth (quando credencial):** dropar `oauth_client.json` →  
 `py -c "from jarvis3.google.oauth import GoogleOAuthStore; GoogleOAuthStore().authorize_interactive(); print(GoogleOAuthStore().status())"`  
-→ smoke voz Drive + Calendar → depois **P2 Colab ONLY** (casa/HA deferred).  
-**Fila:** ① Dynamic Island MVP (**FIELD OK**) · ①b Island hygiene audit (**DONE**) · ② Google smoke (quando creds) · ③ P2 Colab · ④ chips/phone dashboard opcional · ⑤ P3.  
-**Sob demanda (não filar):** Island Coucou-parity · Speakers barge-in · OS utils · Gmail · Docs/Sheets · Hermes/OpenBot real · review áudio Neon.  
-**Estado:** P0 Golden Path 8/8 · P1.1–P1.4 + Island Fatia 1 **FIELD OK** + Hygiene Audit **DONE** (**356 passed**) · P1.2b–d + audio field PASS · smoke OAuth **BLOCKED** · Coucou-parity **deferred**.
+→ smoke voz Drive + Calendar → **P2 Colab ONLY**.  
+**Fila:** ⓪ **DOC HYGIENE** (amanhã) · ① Island **FIELD OK** / hygiene **DONE** · ② Google smoke (creds) · ③ P2 Colab · ④ chips/phone opcional · ⑤ P3.  
+**Sob demanda (não filar):** Island Coucou-parity · Speakers · OS · Gmail · Docs/Sheets · Hermes · review áudio Neon.  
+**Estado:** P0 8/8 · P1 + Island DONE (**356**) · smoke OAuth **BLOCKED** · **next = docs hygiene**.
 
-Arquivo histórico abaixo (P0.5.x) mantido só como referência; **não** colar P0 agora.
+Arquivo histórico abaixo (P0.5.x) = candidato a archive na higiene; **não** colar P0 agora.
 
 ---
 
@@ -122,15 +123,16 @@ estrutura google/ sem secrets. Não Docker ainda. Não Hermes ainda.
 
 ---
 
-## 7. Depois de P1.4 + Drive smoke (ponteiros futuros)
+## 7. Próxima sessão + ponteiros futuros
 
-Ordem viva (2026-11-21, atualizada):
+Ordem viva (2026-11-21, noite):
 
-1. **Dynamic Island MVP (Fatia 1)** — **FIELD OK** (shipped; Coucou-parity **deferred / sob demanda**).  
-1b. **Island hygiene audit** — **DONE** (`docs/JARVIS_3.0_ISLAND_HYGIENE_REPORT.md`; **356 passed**; flaky `test_confirm_inline_*` resolvido).  
+0. **DOC HYGIENE** — `docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md` (amanhã; archive prompts DONE).  
+1. **Dynamic Island MVP (Fatia 1)** — **FIELD OK** (Coucou-parity **deferred**).  
+1b. **Island hygiene audit** — **DONE**.  
 2. Drive+Calendar OAuth smoke quando `oauth_client.json` existir.  
-3. **P2 Colab real ONLY** após smoke PASS (ou se Rodrigo puxar Colab) — casa/HA deferred; prompt TBD.  
-4. Chips módulos / phone `dashboard/` — sob pedido.  
+3. **P2 Colab real ONLY** após smoke PASS — casa/HA deferred; prompt TBD.  
+4. Chips / phone `dashboard/` — sob pedido.  
 5. **P3** — ROADMAP §P3.
 
 ---
