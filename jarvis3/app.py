@@ -533,6 +533,12 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="Disable microphone capture loop.",
     )
+    parser.add_argument(
+        "--hud-mode",
+        choices=["island", "full"],
+        default="island",
+        help="Graphical HUD mode: floating Dynamic Island ('island', default) or full window ('full').",
+    )
     return parser.parse_args(argv)
 
 
@@ -562,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
             launcher = None
 
         if callable(launcher):
-            return int(launcher(args))
+            return int(launcher(args, mode=args.hud_mode))
 
         logger.warning(
             "HUD launcher `launch_hud` not configured in jarvis3.hud.main_window; "

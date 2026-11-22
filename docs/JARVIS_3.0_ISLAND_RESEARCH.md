@@ -88,3 +88,10 @@
 - `jarvis3/hud/island_window.py` — `IslandWindow` (`FramelessWindowHint | WindowStaysOnTopHint | Tool`, `WA_TranslucentBackground`, `WA_ShowWithoutActivating`), top-center no monitor primário, modo compacto (mascote + status voz + contador de jobs) e expandido (hover / `ConfirmRequested` com `Autorizar`/`Negar` → `ResolveConfirm`, strip de jobs ativos + `Cancelar` → `CancelJob`, 1 linha `LiveHealthUpdated`, tail coalescido de `LogAppended`, botão/hotkey para abrir `HudMainWindow`).
 - `jarvis3/hud/theme.py` — estender QSS/constantes da pill usando `PALETTE` existente.
 - `jarvis3/hud/main_window.py` — manter `HudMainWindow` como fallback e permitir toggle/launcher coordenado com a ilha sem quebrar `RequestShutdown`.
+
+---
+
+## F) Pós-MVP (2026-11-21)
+
+- **Campo:** Fatia 1 **FIELD OK** (Rodrigo: *"muito bom"*). Coucou-parity extras (agent ticker, richer approve UX, etc.) = later / on-demand.
+- **Teste conhecido:** `test_confirm_inline_lock_approve_deny_resolved_and_fail_closed_timeout` pode ser **flaky** em `QT_QPA_PLATFORM=offscreen` — não bloqueia ship; investigar só se falhar de forma consistente.

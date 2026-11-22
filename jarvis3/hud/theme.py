@@ -185,4 +185,202 @@ QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
 }
 """
 
-__all__ = ["PALETTE", "HUD_STYLESHEET"]
+ISLAND_STYLESHEET: str = """
+QWidget#DynamicIslandWindow {
+    background-color: transparent;
+    color: #E6EDF3;
+    font-family: "Segoe UI", "Inter", sans-serif;
+    font-size: 12px;
+}
+
+QFrame#DynamicIslandCapsule {
+    background-color: rgba(15, 20, 25, 242);
+    border: 1px solid #2B3646;
+    border-radius: 18px;
+}
+
+QFrame#DynamicIslandCapsule[expanded="true"] {
+    border-radius: 16px;
+    border-color: #364559;
+}
+
+QFrame#DynamicIslandCapsule[confirmPending="true"] {
+    border-color: #F59E0B;
+}
+
+QLabel#DynamicIslandVoiceLabel {
+    background-color: transparent;
+    color: #E6EDF3;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+QLabel#DynamicIslandJobsBadge {
+    background-color: #1E2733;
+    color: #93C5FD;
+    border: 1px solid #2B3646;
+    border-radius: 9px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+QLabel#DynamicIslandHealthDot {
+    background-color: transparent;
+    font-size: 11px;
+}
+
+QLabel#DynamicIslandHealthTag {
+    background-color: transparent;
+    color: #9AA7B8;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+QPushButton#DynamicIslandCompactHudButton {
+    background-color: #1E2733;
+    color: #9AA7B8;
+    border: 1px solid #2B3646;
+    border-radius: 10px;
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+QPushButton#DynamicIslandCompactHudButton:hover {
+    background-color: #263242;
+    color: #E6EDF3;
+    border-color: #3B82F6;
+}
+
+QFrame#DynamicIslandDivider {
+    background-color: #232E3C;
+    max-height: 1px;
+    min-height: 1px;
+}
+
+QFrame#DynamicIslandConfirmCard {
+    background-color: #261C12;
+    border: 1px solid #B45309;
+    border-radius: 10px;
+}
+
+QLabel#DynamicIslandConfirmTitle {
+    background-color: transparent;
+    color: #FBBF24;
+    font-weight: 700;
+    font-size: 11px;
+}
+
+QLabel#DynamicIslandConfirmSummary {
+    background-color: transparent;
+    color: #E6EDF3;
+    font-size: 12px;
+}
+
+QLabel#DynamicIslandConfirmMeta {
+    background-color: transparent;
+    color: #D1D5DB;
+    font-size: 11px;
+}
+
+QPushButton#DynamicIslandApproveButton {
+    background-color: #15803D;
+    color: #FFFFFF;
+    border: 1px solid #22C55E;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: 600;
+    font-size: 11px;
+}
+
+QPushButton#DynamicIslandApproveButton:hover {
+    background-color: #16A34A;
+}
+
+QPushButton#DynamicIslandDenyButton {
+    background-color: #991B1B;
+    color: #FFFFFF;
+    border: 1px solid #EF4444;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: 600;
+    font-size: 11px;
+}
+
+QPushButton#DynamicIslandDenyButton:hover {
+    background-color: #DC2626;
+}
+
+QFrame#DynamicIslandJobsStrip,
+QFrame#DynamicIslandLogBox {
+    background-color: #141B23;
+    border: 1px solid #243040;
+    border-radius: 10px;
+}
+
+QLabel#DynamicIslandSectionLabel {
+    background-color: transparent;
+    color: #6E7B8B;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+QFrame#DynamicIslandJobRow {
+    background-color: #1A232E;
+    border: 1px solid #283445;
+    border-radius: 7px;
+}
+
+QLabel#DynamicIslandJobInfo {
+    background-color: transparent;
+    color: #E6EDF3;
+    font-size: 11px;
+}
+
+QPushButton#DynamicIslandCancelJobButton {
+    background-color: #2A1D21;
+    color: #FCA5A5;
+    border: 1px solid #7F1D1D;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+QPushButton#DynamicIslandCancelJobButton:hover {
+    background-color: #7F1D1D;
+    color: #FFFFFF;
+}
+
+QLabel#DynamicIslandHealthLine {
+    background-color: transparent;
+    color: #9AA7B8;
+    font-size: 11px;
+}
+
+QPlainTextEdit#DynamicIslandLogTail {
+    background-color: transparent;
+    color: #CBD5E1;
+    border: none;
+    font-size: 11px;
+    padding: 0px;
+}
+
+QPushButton#DynamicIslandFullHudButton {
+    background-color: #1E2733;
+    color: #E6EDF3;
+    border: 1px solid #2B3646;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+QPushButton#DynamicIslandFullHudButton:hover {
+    background-color: #263242;
+    border-color: #3B82F6;
+}
+"""
+
+HUD_STYLESHEET = HUD_STYLESHEET + "\n" + ISLAND_STYLESHEET
+
+__all__ = ["PALETTE", "HUD_STYLESHEET", "ISLAND_STYLESHEET"]

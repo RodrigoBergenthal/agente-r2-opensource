@@ -40,14 +40,18 @@ if TYPE_CHECKING:
         QtUiBridge,
         UiBridgeProtocol,
     )
+    from jarvis3.hud.island_window import DynamicIslandWindow
     from jarvis3.hud.main_window import HudMainWindow
     from jarvis3.hud.theme import HUD_STYLESHEET
+    from jarvis3.hud.widgets.mascot_widget import MascotWidget
 
 _BRIDGE_EXPORTS = frozenset(
     {"UiBridgeProtocol", "NullUiBridge", "QtUiBridge", "HudRuntimeWiring"}
 )
 _THEME_EXPORTS = frozenset({"HUD_STYLESHEET", "PALETTE"})
 _WINDOW_EXPORTS = frozenset({"HudMainWindow"})
+_ISLAND_EXPORTS = frozenset({"DynamicIslandWindow"})
+_MASCOT_EXPORTS = frozenset({"MascotWidget"})
 
 
 def __getattr__(name: str) -> Any:
@@ -63,6 +67,14 @@ def __getattr__(name: str) -> Any:
         from jarvis3.hud import main_window
 
         return getattr(main_window, name)
+    if name in _ISLAND_EXPORTS:
+        from jarvis3.hud import island_window
+
+        return getattr(island_window, name)
+    if name in _MASCOT_EXPORTS:
+        from jarvis3.hud.widgets import mascot_widget
+
+        return getattr(mascot_widget, name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
@@ -99,8 +111,10 @@ __all__ = [
     "NullUiBridge",
     "QtUiBridge",
     "HudRuntimeWiring",
-    # Theme & main window
+    # Theme & main window / Dynamic Island
     "HUD_STYLESHEET",
     "PALETTE",
     "HudMainWindow",
+    "DynamicIslandWindow",
+    "MascotWidget",
 ]

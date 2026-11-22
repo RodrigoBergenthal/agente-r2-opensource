@@ -19,9 +19,9 @@ from __future__ import annotations
 import asyncio
 import logging
 import threading
-from typing import Any
+from typing import Any, Callable
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QCloseEvent, QKeySequence, QShortcut
 from PyQt6.QtWidgets import (
     QApplication,
@@ -34,6 +34,7 @@ from PyQt6.QtWidgets import (
 )
 
 from jarvis3.hud.bridge import QtUiBridge
+from jarvis3.hud.island_window import DynamicIslandWindow
 
 logger = logging.getLogger(__name__)
 from jarvis3.hud.events import (
@@ -66,6 +67,8 @@ from jarvis3.hud.widgets import (
 
 class HudMainWindow(QMainWindow):
     """Single clean window for Jarvis 3.0 voice + background jobs HUD."""
+
+    toggle_island_requested = pyqtSignal()
 
     def __init__(
         self,
@@ -160,6 +163,9 @@ class HudMainWindow(QMainWindow):
         self.shortcut_focus_input = QShortcut(QKeySequence("Ctrl+K"), self)
         self.shortcut_focus_input.activated.connect(self.input_bar.focus_input)
 
+        self.shortcut_toggle_island = QShortcut(QKeySequence("Ctrl+Shift+H"), self)
+        self.shortcut_toggle_island.activated.connect(self.toggle_island_requested.emit)
+
         # Signal readiness via threading.Event (never read widget state from worker threads)
         self.bridge.ready_event.set()
 
@@ -199,14 +205,65 @@ class HudMainWindow(QMainWindow):
         event.accept()
 
 
-def launch_hud(args: Any) -> int:
+def create_hud_shell(
+    bridge: QtUiBridge,
+    *,
+    title: str = "Jarvis 3.0 — HUD",
+    mode: str = "island",
+) -> tuple[DynamicIslandWindow, HudMainWindow, Callable[[], None]]:
+    """Instantiate both DynamicIslandWindow and HudMainWindow sharing one QtUiBridge.
+
+    Returns ``(island, full_window, toggle_view)`` with initial visibility set
+    according to ``mode`` (``"island"`` or ``"full"``).
+    """
+    normalized_mode = (mode or "island").strip().lower()
+    if normalized_mode not in ("island", "full"):
+        raise ValueError(f"Unsupported HUD mode: {mode!r} (expected 'island' or 'full')")
+
+    island = DynamicIslandWindow(bridge)
+    full_window = HudMainWindow(bridge)
+    full_window.setWindowTitle(title)
+
+    def _toggle_view() -> None:
+        if full_window.isVisible():
+            full_window.hide()
+            island.show()
+            island.reposition_top_center()
+        else:
+            island.hide()
+            full_window.show()
+            full_window.raise_()
+            full_window.activateWindow()
+
+    island.toggle_full_hud_requested.connect(_toggle_view)
+    full_window.toggle_island_requested.connect(_toggle_view)
+
+    if normalized_mode == "full":
+        island.hide()
+        full_window.show()
+    else:
+        full_window.hide()
+        island.show()
+        island.reposition_top_center()
+
+    return island, full_window, _toggle_view
+
+
+def launch_hud(
+    args: Any,
+    *,
+    title: str = "Jarvis 3.0 — HUD",
+    mode: str | None = None,
+) -> int:
     """Start Jarvis 3.0 with the graphical HUD (Qt main thread + asyncio worker).
 
     ``args`` is the argparse Namespace from ``jarvis3.app.main`` (``--data-dir``,
-    ``--hotkeys``, ``--no-mic``, …). Returns a process exit code.
+    ``--hotkeys``, ``--no-mic``, ``--hud-mode``, …). Returns a process exit code.
     """
     # Import lazily so headless imports never pull this path's side effects early.
     from jarvis3.app import JarvisApp
+
+    effective_mode = mode if mode is not None else getattr(args, "hud_mode", "island")
 
     qt_app = QApplication.instance()
     if qt_app is None:
@@ -220,8 +277,11 @@ def launch_hud(args: Any) -> int:
         enable_mic_loop=not bool(getattr(args, "no_mic", False)),
     )
 
-    window = HudMainWindow(bridge)
-    window.show()
+    island, full_window, _toggle_view = create_hud_shell(
+        bridge,
+        title=title,
+        mode=effective_mode,
+    )
     bridge.ready_event.set()
 
     loop_holder: dict[str, Any] = {"loop": None, "error": None}
@@ -255,12 +315,16 @@ def launch_hud(args: Any) -> int:
     )
     worker.start()
 
-    exit_code = int(qt_app.exec())
-    jarvis.request_shutdown()
-    worker.join(timeout=15.0)
+    try:
+        exit_code = int(qt_app.exec())
+    finally:
+        island.close()
+        full_window.close()
+        jarvis.request_shutdown()
+        worker.join(timeout=15.0)
     if loop_holder["error"] is not None and exit_code == 0:
         return 1
     return exit_code
 
 
-__all__ = ["HudMainWindow", "launch_hud"]
+__all__ = ["HudMainWindow", "create_hud_shell", "launch_hud"]
