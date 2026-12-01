@@ -214,7 +214,8 @@ class GoogleGenAiLiveSession:
         model: str,
         system_instruction: str = "",
         tool_declarations: list[dict[str, Any]] | None = None,
-        voice_name: str = "Puck",
+        voice_name: str = "Charon",
+        language_code: str = "pt-BR",
         resumption_handle: str | None = None,
         genai_client_factory: GenAiClientFactory | None = None,
     ) -> None:
@@ -223,6 +224,7 @@ class GoogleGenAiLiveSession:
         self._system_instruction = system_instruction
         self._tool_declarations = list(tool_declarations) if tool_declarations else None
         self._voice_name = voice_name
+        self._language_code = language_code or "pt-BR"
         self._resumption_handle = resumption_handle
         self._genai_client_factory = genai_client_factory
 
@@ -259,6 +261,7 @@ class GoogleGenAiLiveSession:
         }
         if self._voice_name:
             config_kwargs["speech_config"] = types.SpeechConfig(
+                language_code=self._language_code,
                 voice_config=types.VoiceConfig(
                     prebuilt_voice_config=types.PrebuiltVoiceConfig(
                         voice_name=self._voice_name
@@ -452,7 +455,8 @@ class LiveClient:
         models: Sequence[str] | None = None,
         system_instruction: str = "",
         tool_declarations: list[dict[str, Any]] | None = None,
-        voice_name: str = "Puck",
+        voice_name: str = "Charon",
+        language_code: str = "pt-BR",
         genai_client_factory: GenAiClientFactory | None = None,
     ) -> None:
         self._session_factory = session_factory
@@ -469,6 +473,7 @@ class LiveClient:
         self._system_instruction = system_instruction
         self._tool_declarations = list(tool_declarations) if tool_declarations else None
         self._voice_name = voice_name
+        self._language_code = language_code or "pt-BR"
         self._genai_client_factory = genai_client_factory
 
         self._session: LiveSessionProtocol | None = None
@@ -646,6 +651,7 @@ class LiveClient:
                 system_instruction=self._system_instruction,
                 tool_declarations=self._tool_declarations,
                 voice_name=self._voice_name,
+                language_code=self._language_code,
                 resumption_handle=resumption_handle,
                 genai_client_factory=self._genai_client_factory,
             )

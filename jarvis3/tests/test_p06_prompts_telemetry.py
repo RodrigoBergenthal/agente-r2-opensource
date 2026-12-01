@@ -19,6 +19,7 @@ from jarvis3.telemetry import LocalMetricsCollector
 EXPECTED_TOOLS = {
     "code_agent",
     "project_context",
+    "profile_memory",
     "web_research",
     "agent_desktop",
     "drive_sync",

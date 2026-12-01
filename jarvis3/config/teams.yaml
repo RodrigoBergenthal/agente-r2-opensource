@@ -100,7 +100,12 @@ core_adapters:
   web_research:
     enabled: true
     transport: "in_process_async"
-    use_google_grounding: true
+    # Google Search via Gemini só existe no tier pago (Gemini 3+); no gratuito dá 429.
+    use_google_grounding: false
+    grounding_model: "gemini-3.8-flash"
+    # Leitor: DDG + página lida + Flash-Lite responde a pergunta (tier gratuito ~500/dia).
+    use_llm_reader: true
+    reader_model: "gemini-3.5-flash-lite"
     risk_level: 0
     timeout_s: 90
   agent_desktop:

@@ -216,6 +216,7 @@ async def test_google_genai_live_session_translates_frames_and_sends_sdk_payload
         cfg = call["config"]
         assert cfg.system_instruction == "Você é o Jarvis."
         assert cfg.speech_config.voice_config.prebuilt_voice_config.voice_name == "Puck"
+        assert cfg.speech_config.language_code == "pt-BR"
         assert cfg.session_resumption.handle == "prev-handle-1"
         assert cfg.input_audio_transcription is not None
         assert cfg.output_audio_transcription is not None
@@ -426,5 +427,5 @@ def test_settings_yaml_has_live_block_and_preserves_existing_keys() -> None:
         "gemini-3.1-flash-live-preview",
         "gemini-2.5-flash-native-audio-preview-12-2025",
     ]
-    assert data["live"]["voice_name"] == "Puck"
+    assert data["live"]["voice_name"] == "Charon"
     assert data["live"]["reply_language"] == "pt-BR"

@@ -5,12 +5,14 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+import contextlib
 from datetime import datetime
 import importlib
 import logging
 import os
 from pathlib import Path
+import time
 from typing import Any
 import uuid
 
@@ -22,7 +24,9 @@ from jarvis3.adapters.drive_sync import DriveSyncAdapter
 from jarvis3.adapters.http_team import DocsBotAdapter, HttpTeamAdapter
 from jarvis3.adapters.teams.colab_slot import ColabSlotAdapter
 from jarvis3.adapters.web_research import WebResearchAdapter, WebResearchCache
+from jarvis3.adapters.web_research.providers import GeminiReaderBackend
 from jarvis3.google.config import load_google_config
+from jarvis3.google.drive import DriveClient
 from jarvis3.google.oauth import GoogleOAuthStore
 from jarvis3.config.loader import AppConfig, DEFAULT_CONFIG_DIR, load_all_configs
 from jarvis3.config.prompts import build_tool_declarations, load_system_prompt
@@ -31,6 +35,14 @@ from jarvis3.hud.bridge import HudRuntimeWiring, NullUiBridge, UiBridgeProtocol
 from jarvis3.jobs.registry import AdapterRegistry
 from jarvis3.jobs.runtime import JobRuntime
 from jarvis3.ledger.store import SessionLedger
+from jarvis3.memory.conversation import (
+    IDLE_FLUSH_S,
+    ConversationMemoryStore,
+    backfill_prior_ledgers,
+    build_live_clock_block,
+    build_memory_prompt_block,
+    compose_live_system_instruction,
+)
 from jarvis3.memory.projects import ProjectContextManager
 from jarvis3.orchestrator.confirm_policy import ConfirmPolicy
 from jarvis3.orchestrator.narrator import Narrator
@@ -120,6 +132,8 @@ class JarvisApp:
         enable_hotkeys: bool = False,
         enable_mic_loop: bool = True,
         env: Mapping[str, str] | None = None,
+        memory_clock: Callable[[], float] | None = None,
+        memory_drive_factory: Callable[[], Any] | None = None,
     ) -> None:
         self.root_dir: Path = (
             DEFAULT_ROOT_DIR if root_dir is None else Path(root_dir).resolve()
@@ -161,6 +175,32 @@ class JarvisApp:
         self.metrics = LocalMetricsCollector(
             self.data_dir / "telemetry",
             event_bus=self.event_bus,
+        )
+
+        # 2b. Conversation memory (local Markdown cache + idle/shutdown digest)
+        self._memory_clock: Callable[[], float] = (
+            memory_clock if memory_clock is not None else time.time
+        )
+        self._memory_drive_factory = memory_drive_factory
+        self._memory_drive_client: Any = None
+        self._memory_sync_tasks: set[asyncio.Task[Any]] = set()
+        self._memory_idle_task: asyncio.Task[Any] | None = None
+        self._last_conversation_ts: float | None = None
+        self._has_unflushed_conversation: bool = False
+        self.conversation_memory = ConversationMemoryStore(self.data_dir / "memory")
+        backfill_prior_ledgers(
+            self.conversation_memory,
+            self.data_dir / "ledger",
+            exclude_path=self.ledger.path,
+        )
+        self.memory_prompt_block: str = build_memory_prompt_block(
+            self.conversation_memory
+        )
+        self._memory_unsub_user = self.event_bus.subscribe(
+            "user_said", self._on_conversation_event
+        )
+        self._memory_unsub_jarvis = self.event_bus.subscribe(
+            "jarvis_spoke", self._on_conversation_event
         )
 
         # 3. ProjectContextManager & ConfirmPolicy
@@ -206,6 +246,14 @@ class JarvisApp:
             lambda team_cfg: WebResearchAdapter(
                 cache=WebResearchCache(self.data_dir / "web_cache"),
                 use_google_grounding=bool(team_cfg.get("use_google_grounding", True)),
+                grounding_model=str(team_cfg.get("grounding_model") or "") or None,
+                reader_backend=(
+                    GeminiReaderBackend(
+                        model=str(team_cfg.get("reader_model") or "gemini-3.5-flash-lite")
+                    )
+                    if team_cfg.get("use_llm_reader", True)
+                    else None
+                ),
             ),
         )
         desktop_home = self.agent_desktop_home
@@ -225,6 +273,7 @@ class JarvisApp:
             lambda _team_cfg: ColabSlotAdapter(),
         )
         google_cfg = load_google_config()
+        self._google_cfg = google_cfg
         self.google_oauth = GoogleOAuthStore(cfg=google_cfg)
         self.registry.register_factory(
             "drive_sync",
@@ -287,6 +336,8 @@ class JarvisApp:
             ledger=self.ledger,
             project_manager=self.project_manager,
             confirm_policy=self.confirm_policy,
+            conversation_memory=self.conversation_memory,
+            on_memory_changed=self.schedule_memory_sync,
         )
 
         # 7. Voice stack (BargeIn, Hotkeys, AudioIO, LiveClient, Watchdog, VoiceHost)
@@ -298,7 +349,7 @@ class JarvisApp:
         profile = str(audio_cfg.get("profile", "notebook_headset"))
         voice_barge_enabled = bool(barge_in_cfg.get("voice_enabled", False))
         required_blocks = int(barge_in_cfg.get("required_speech_blocks", 6))
-        local_stop_enabled = bool(barge_in_cfg.get("local_stop_enabled", True))
+        local_stop_enabled = bool(barge_in_cfg.get("local_stop_enabled", False))
         local_stop_blocks_raw = barge_in_cfg.get("local_stop_blocks")
         local_stop_blocks = (
             int(local_stop_blocks_raw) if local_stop_blocks_raw is not None else None
@@ -323,14 +374,25 @@ class JarvisApp:
 
         api_key = str(env_lookup.get("GEMINI_API_KEY", "")).strip()
         models = live_cfg.get("models")
-        voice_name = str(live_cfg.get("voice_name", "Puck"))
+        voice_name = str(live_cfg.get("voice_name", "Charon"))
+        language_code = str(live_cfg.get("reply_language", "pt-BR"))
+        live_system_instruction = compose_live_system_instruction(
+            self.system_prompt,
+            self.memory_prompt_block,
+        )
+        clock_block = build_live_clock_block()
+        if live_system_instruction.strip():
+            live_system_instruction = f"{live_system_instruction.rstrip()}\n\n{clock_block}"
+        else:
+            live_system_instruction = clock_block
         self.live_client = LiveClient(
             session_factory=session_factory,
             models=models,
             api_key=api_key,
-            system_instruction=self.system_prompt,
+            system_instruction=live_system_instruction,
             tool_declarations=self.tool_declarations,
             voice_name=voice_name,
+            language_code=language_code,
         )
 
         stall_timeout_s = float(voice_cfg.get("stall_timeout_s", 35.0))
@@ -353,6 +415,7 @@ class JarvisApp:
             tail_ms=tail_ms,
             enable_mic_loop=enable_mic_loop,
             stream_mic_while_speaking=stream_mic_while_speaking,
+            greet_on_start=True,
         )
 
         self.hotkey_manager.register(
@@ -400,7 +463,128 @@ class JarvisApp:
         # package directory instead of the workspace root.
         nested_pkg = (root / "jarvis3").resolve()
         if active is None or active.resolve() == nested_pkg:
-            self.project_manager.set_project(str(root), alias="Jarvis 3.0")
+            self.project_manager.set_project(str(root), alias="R2")
+        elif active.resolve() == root and self.project_manager.resolve("R2").path != root:
+            self.project_manager.set_project(str(root), alias="R2")
+
+    def _on_conversation_event(self, _event: Any) -> None:
+        self._last_conversation_ts = self._memory_clock()
+        self._has_unflushed_conversation = True
+
+    def _can_sync_memory_to_drive(self) -> bool:
+        if self._memory_drive_factory is not None:
+            return True
+        try:
+            return bool(self.google_oauth.status().authorized)
+        except Exception as exc:
+            logger.debug("Google OAuth status check failed during memory sync: %s", exc)
+            return False
+
+    def _get_memory_drive(self) -> Any | None:
+        if self._memory_drive_client is not None:
+            return self._memory_drive_client
+        if self._memory_drive_factory is not None:
+            self._memory_drive_client = self._memory_drive_factory()
+            return self._memory_drive_client
+        if not self._can_sync_memory_to_drive():
+            return None
+        creds = self.google_oauth.get_valid_credentials(interactive=False)
+        self._memory_drive_client = DriveClient(
+            credentials=creds,
+            cfg=self._google_cfg,
+        )
+        return self._memory_drive_client
+
+    async def _upload_memory_files(self, rel_paths: list[str]) -> None:
+        unique_paths = [p for p in dict.fromkeys(rel_paths or []) if p]
+        if not unique_paths or not self._can_sync_memory_to_drive():
+            return
+        try:
+            drive = await asyncio.to_thread(self._get_memory_drive)
+        except Exception as exc:
+            logger.warning("Memory Drive client unavailable: %s", exc)
+            return
+        if drive is None:
+            return
+
+        for rel in unique_paths:
+            clean_rel = str(rel).replace("\\", "/").lstrip("/")
+            local_path = self.conversation_memory.memory_dir / clean_rel
+            if not local_path.is_file():
+                continue
+            try:
+                text = local_path.read_text(encoding="utf-8", errors="replace")
+                if clean_rel.startswith("sessions/"):
+                    filename = Path(clean_rel).name
+                    child_folder: str | None = "sessions"
+                else:
+                    filename = Path(clean_rel).name
+                    child_folder = None
+                await asyncio.to_thread(
+                    drive.upsert_text,
+                    filename=filename,
+                    text=text,
+                    subfolder="memory",
+                    child_folder=child_folder,
+                )
+            except Exception as exc:
+                logger.warning("Memory Drive sync failed for %s: %s", clean_rel, exc)
+
+    def schedule_memory_sync(self, rel_paths: list[str]) -> asyncio.Task[Any] | None:
+        """Schedule non-blocking background Drive sync for updated memory files."""
+        unique_paths = [p for p in dict.fromkeys(rel_paths or []) if p]
+        if not unique_paths or not self._can_sync_memory_to_drive():
+            return None
+
+        loop: asyncio.AbstractEventLoop | None = None
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            if self._loop is not None and not self._loop.is_closed():
+                loop = self._loop
+        if loop is None:
+            return None
+
+        try:
+            task = loop.create_task(
+                self._upload_memory_files(unique_paths),
+                name="jarvis3:memory-sync",
+            )
+        except Exception as exc:
+            logger.debug("Could not schedule memory sync task: %s", exc)
+            return None
+
+        self._memory_sync_tasks.add(task)
+        task.add_done_callback(self._memory_sync_tasks.discard)
+        return task
+
+    def maybe_flush_idle_memory(self) -> list[str]:
+        """Flush session digest when idle >= IDLE_FLUSH_S with unflushed turns."""
+        if not self._has_unflushed_conversation or self._last_conversation_ts is None:
+            return []
+        elapsed = self._memory_clock() - self._last_conversation_ts
+        if elapsed < IDLE_FLUSH_S:
+            return []
+        rel_paths = self.conversation_memory.flush_session_digest(
+            self.ledger.path,
+            session_id=self.session_id,
+            clock=self._memory_clock,
+        )
+        self._has_unflushed_conversation = False
+        if rel_paths:
+            self.schedule_memory_sync(rel_paths)
+        return rel_paths
+
+    async def _memory_idle_loop(self) -> None:
+        try:
+            while not self._shutdown_requested:
+                await asyncio.sleep(60.0)
+                try:
+                    self.maybe_flush_idle_memory()
+                except Exception as exc:
+                    logger.debug("Idle memory flush check failed: %s", exc)
+        except asyncio.CancelledError:
+            return
 
     @property
     def shutdown_requested(self) -> bool:
@@ -426,6 +610,11 @@ class JarvisApp:
         await self.voice_host.start()
         if self._enable_hotkeys:
             self.hotkey_manager.start_windows_hook()
+        if self._memory_idle_task is None or self._memory_idle_task.done():
+            self._memory_idle_task = loop.create_task(
+                self._memory_idle_loop(),
+                name="jarvis3:memory-idle",
+            )
 
         self._started = True
         self._shut_down = False
@@ -463,6 +652,46 @@ class JarvisApp:
             return
         self._shut_down = True
         self.request_shutdown()
+
+        # Flush session digest locally first, then best-effort Drive upload (never aborts shutdown).
+        idle_task = self._memory_idle_task
+        self._memory_idle_task = None
+        if idle_task is not None and not idle_task.done():
+            idle_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await idle_task
+
+        rel_paths: list[str] = []
+        try:
+            rel_paths = self.conversation_memory.flush_session_digest(
+                self.ledger.path,
+                session_id=self.session_id,
+                clock=self._memory_clock,
+            )
+            self._has_unflushed_conversation = False
+        except Exception as exc:
+            logger.warning("Error flushing conversation memory digest on shutdown: %s", exc)
+
+        if rel_paths:
+            try:
+                await asyncio.wait_for(
+                    self._upload_memory_files(rel_paths),
+                    timeout=2.0,
+                )
+            except Exception as exc:
+                logger.debug("Memory Drive sync during shutdown skipped/failed: %s", exc)
+
+        pending_sync = [t for t in list(self._memory_sync_tasks) if not t.done()]
+        for task in pending_sync:
+            task.cancel()
+        if pending_sync:
+            await asyncio.gather(*pending_sync, return_exceptions=True)
+        self._memory_sync_tasks.clear()
+
+        with contextlib.suppress(Exception):
+            self._memory_unsub_user()
+        with contextlib.suppress(Exception):
+            self._memory_unsub_jarvis()
 
         try:
             await self.job_runtime.cancel("all", reason="shutdown")
@@ -568,7 +797,7 @@ def main(argv: list[str] | None = None) -> int:
             launcher = None
 
         if callable(launcher):
-            return int(launcher(args, mode=args.hud_mode))
+            return int(launcher(args, title="R2", mode=args.hud_mode))
 
         logger.warning(
             "HUD launcher `launch_hud` not configured in jarvis3.hud.main_window; "

@@ -60,6 +60,7 @@ def _build_host_stack(
     local_stop_blocks: int = 3,
     local_transcript_fn: Any = None,
     stream_mic_while_speaking: bool = False,
+    greet_on_start: bool = False,
 ) -> dict[str, Any]:
     event_bus = EventBus()
     ledger = SessionLedger(tmp_path / "session_ledger.jsonl")
@@ -100,6 +101,7 @@ def _build_host_stack(
         event_bus=event_bus,
         tail_ms=tail_ms,
         stream_mic_while_speaking=stream_mic_while_speaking,
+        greet_on_start=greet_on_start,
     )
     return {
         "host": host,
@@ -553,5 +555,90 @@ async def test_submit_text_command_forwards_companion_text_to_live(tmp_path: Pat
         assert switched is True
         assert host.barge_in.profile == "speakers"
         assert len(session.sent_client_contents) == 1
+    finally:
+        await host.stop()
+
+
+@pytest.mark.asyncio
+async def test_mic_stays_blocked_while_hardware_playback_still_draining_and_router_no_false_speakers(
+    tmp_path: Path,
+) -> None:
+    """Hardware AudioIO still playing after turn_complete must keep mic gated + tail."""
+    from jarvis3.config.loader import load_settings
+
+    settings = load_settings()
+    barge_cfg = (settings.get("voice") or {}).get("barge_in") or {}
+    assert barge_cfg.get("local_stop_enabled") is False
+    assert float(barge_cfg.get("tail_ms", 0)) >= 400.0
+
+    stack = _build_host_stack(
+        tmp_path / "hw",
+        profile="notebook_headset",
+        tail_ms=80.0,
+        local_stop_enabled=False,
+    )
+    host: VoiceHost = stack["host"]
+    audio: MockAudioIO = host.audio_io  # type: ignore[assignment]
+    session: FakeLiveSession = stack["session"]
+    router: OrchestratorRouter = host.router
+
+    # Simulate SoundDeviceAudioIO async hardware playback draining.
+    audio.drains_playback_async = True
+    playback = _make_sine_pcm(
+        int(PLAYBACK_SAMPLE_RATE * 0.05),
+        freq_hz=500.0,
+        sr=PLAYBACK_SAMPLE_RATE,
+        amplitude=0.5,
+    )
+    echo_chunk = _make_sine_pcm(
+        CAPTURE_CHUNK_SAMPLES,
+        freq_hz=500.0,
+        sr=CAPTURE_SAMPLE_RATE,
+        amplitude=0.25,
+    )
+
+    await host.start()
+    try:
+        await host.process_frame(LiveFrame(audio_pcm=playback, output_transcript="Falando"))
+        await host.process_frame(LiveFrame(turn_complete=True))
+        assert host.state == "LISTENING"
+        assert audio.is_playing() is True
+
+        # Still draining on speaker: mic MUST stay blocked even after waiting > tail_ms.
+        await asyncio.sleep(0.10)
+        await host.handle_mic_chunk(echo_chunk)
+        assert session.sent_audio == []
+
+        # Hardware finishes draining -> wait tail_ms -> mic flows cleanly.
+        audio.drain_playback()
+        assert audio.is_playing() is False
+        await asyncio.sleep(0.10)
+        await host.handle_mic_chunk(echo_chunk)
+        assert len(session.sent_audio) == 1
+
+        # Casual mention of "caixa de som" must NOT switch profile.
+        casual = router.classify_utterance(
+            "Não deu muito certo o teste com a caixa de som aqui."
+        )
+        assert casual.kind == "companion"
+        explicit = router.classify_utterance("muda para caixa de som")
+        assert explicit.kind == "switch_audio_profile"
+        assert explicit.profile == "speakers"
+    finally:
+        await host.stop()
+
+
+@pytest.mark.asyncio
+async def test_ready_greeting_is_sent_once_on_start(tmp_path: Path) -> None:
+    stack = _build_host_stack(tmp_path, greet_on_start=True)
+    host = stack["host"]
+    session = stack["session"]
+    await host.start()
+    try:
+        assert len(session.sent_client_contents) == 1
+        text = session.sent_client_contents[0]["text"]
+        assert "Pronto, o que posso ajudar?" in text
+        assert "sotaque brasileiro" in text
+        assert session.sent_client_contents[0]["turn_complete"] is True
     finally:
         await host.stop()

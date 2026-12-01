@@ -18,6 +18,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
+import subprocess
+import sys
 import threading
 from typing import Any, Callable
 
@@ -28,6 +31,7 @@ from PyQt6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QMainWindow,
+    QPushButton,
     QSplitter,
     QVBoxLayout,
     QWidget,
@@ -69,6 +73,8 @@ class HudMainWindow(QMainWindow):
     """Single clean window for Jarvis 3.0 voice + background jobs HUD."""
 
     toggle_island_requested = pyqtSignal()
+    quit_requested = pyqtSignal()
+    restart_requested = pyqtSignal()
 
     def __init__(
         self,
@@ -79,9 +85,12 @@ class HudMainWindow(QMainWindow):
         super().__init__(parent)
         self.bridge = bridge
         self._shutdown_dispatched = False
+        # When True (create_hud_shell), window X returns to Dynamic Island
+        # instead of RequestShutdown. Standalone / quit path sets False.
+        self.close_returns_to_island = False
 
         self.setObjectName("HudMainWindow")
-        self.setWindowTitle("Jarvis 3.0 — HUD")
+        self.setWindowTitle("R2")
         self.setMinimumSize(960, 620)
         self.resize(1160, 740)
         self.setStyleSheet(HUD_STYLESHEET)
@@ -104,16 +113,35 @@ class HudMainWindow(QMainWindow):
         header_layout.addWidget(self.voice_bar, 1)
         root_layout.addWidget(header_bar)
 
-        # Header row 2: ProjectBadge (left) + LiveHealthBadge (right)
+        # Header row 2: ProjectBadge + Ilha + LiveHealthBadge
         status_strip = QFrame(central)
         status_strip.setObjectName("StatusStrip")
         status_layout = QHBoxLayout(status_strip)
         status_layout.setContentsMargins(6, 4, 6, 4)
         status_layout.setSpacing(12)
         self.project_badge = ProjectBadge(status_strip)
+        self.island_mode_button = QPushButton("Ilha", status_strip)
+        self.island_mode_button.setObjectName("IslandModeButton")
+        self.island_mode_button.setToolTip(
+            "Voltar à Dynamic Island (Ctrl+Shift+H)"
+        )
+        self.island_mode_button.clicked.connect(self.toggle_island_requested.emit)
+        self.restart_button = QPushButton("Reiniciar", status_strip)
+        self.restart_button.setObjectName("IslandModeButton")
+        self.restart_button.setToolTip(
+            "Fecha, grava a memória da sessão e abre o R2 de novo"
+        )
+        self.quit_button = QPushButton("Sair", status_strip)
+        self.quit_button.setObjectName("IslandModeButton")
+        self.quit_button.setToolTip("Fecha o R2 e grava a memória da sessão")
+        self.quit_button.clicked.connect(self._request_quit)
+        self.restart_button.clicked.connect(self.restart_requested.emit)
         self.live_health_badge = LiveHealthBadge(status_strip)
         status_layout.addWidget(self.project_badge)
         status_layout.addStretch(1)
+        status_layout.addWidget(self.island_mode_button)
+        status_layout.addWidget(self.restart_button)
+        status_layout.addWidget(self.quit_button)
         status_layout.addWidget(self.live_health_badge)
         root_layout.addWidget(status_strip)
 
@@ -152,6 +180,7 @@ class HudMainWindow(QMainWindow):
         )
         self.confirm_banner.command_requested.connect(self.bridge.dispatch_command)
         self.input_bar.command_requested.connect(self.bridge.dispatch_command)
+        self.input_bar.toggle_island_requested.connect(self.toggle_island_requested.emit)
 
         # Keyboard shortcuts
         self.shortcut_mute = QShortcut(QKeySequence("F4"), self)
@@ -198,17 +227,30 @@ class HudMainWindow(QMainWindow):
         elif isinstance(event, ConfirmResolved):
             self.confirm_banner.clear_if_matches(event.request_id)
 
+    def _request_quit(self) -> None:
+        """X and Sair end the process. Ilha is the control that only hides this window."""
+        self.close_returns_to_island = False
+        self.close()
+
     def closeEvent(self, event: QCloseEvent) -> None:
+        # Ilha / Ctrl+Shift+H return to the island. X and Sair shut the process down
+        # so the session digest is flushed. close_returns_to_island stays for tests
+        # that still want the old hide-on-X behavior.
+        if self.close_returns_to_island:
+            self.toggle_island_requested.emit()
+            event.ignore()
+            return
         if not self._shutdown_dispatched:
             self._shutdown_dispatched = True
             self.bridge.dispatch_command(RequestShutdown())
+            self.quit_requested.emit()
         event.accept()
 
 
 def create_hud_shell(
     bridge: QtUiBridge,
     *,
-    title: str = "Jarvis 3.0 — HUD",
+    title: str = "R2",
     mode: str = "island",
 ) -> tuple[DynamicIslandWindow, HudMainWindow, Callable[[], None]]:
     """Instantiate both DynamicIslandWindow and HudMainWindow sharing one QtUiBridge.
@@ -223,6 +265,7 @@ def create_hud_shell(
     island = DynamicIslandWindow(bridge)
     full_window = HudMainWindow(bridge)
     full_window.setWindowTitle(title)
+    full_window.close_returns_to_island = False
 
     def _toggle_view() -> None:
         if full_window.isVisible():
@@ -252,7 +295,7 @@ def create_hud_shell(
 def launch_hud(
     args: Any,
     *,
-    title: str = "Jarvis 3.0 — HUD",
+    title: str = "R2",
     mode: str | None = None,
 ) -> int:
     """Start Jarvis 3.0 with the graphical HUD (Qt main thread + asyncio worker).
@@ -283,6 +326,22 @@ def launch_hud(
         mode=effective_mode,
     )
     bridge.ready_event.set()
+
+    exit_state = {"started": False, "restart": False}
+
+    def _exit_app(*, restart: bool) -> None:
+        if exit_state["started"]:
+            return
+        exit_state["started"] = True
+        exit_state["restart"] = restart
+        full_window.close_returns_to_island = False
+        bridge.dispatch_command(RequestShutdown())
+        qt_app.quit()
+
+    island.quit_requested.connect(lambda: _exit_app(restart=False))
+    island.restart_requested.connect(lambda: _exit_app(restart=True))
+    full_window.quit_requested.connect(lambda: _exit_app(restart=False))
+    full_window.restart_requested.connect(lambda: _exit_app(restart=True))
 
     loop_holder: dict[str, Any] = {"loop": None, "error": None}
 
@@ -318,13 +377,27 @@ def launch_hud(
     try:
         exit_code = int(qt_app.exec())
     finally:
+        # Window close events during teardown must not spawn another exit.
+        exit_state["started"] = True
+        full_window.close_returns_to_island = False
+        full_window._shutdown_dispatched = True
+        island.suppress_quit_on_close = True
         island.close()
         full_window.close()
         jarvis.request_shutdown()
         worker.join(timeout=15.0)
+    if exit_state["restart"] and loop_holder["error"] is None:
+        _spawn_jarvis_restart()
+        return 0
     if loop_holder["error"] is not None and exit_code == 0:
         return 1
     return exit_code
+
+
+def _spawn_jarvis_restart() -> None:
+    """Start a fresh Jarvis process with the same CLI args, then let this one exit."""
+    command = [sys.executable, "-m", "jarvis3.app", *sys.argv[1:]]
+    subprocess.Popen(command, cwd=os.getcwd())
 
 
 __all__ = ["HudMainWindow", "create_hud_shell", "launch_hud"]

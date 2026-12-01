@@ -22,7 +22,6 @@ from jarvis3.jobs.contracts import (
 from jarvis3.jobs.locks import LockManager
 from jarvis3.jobs.registry import AdapterRegistry, AdapterUnavailableError
 from jarvis3.orchestrator.outcome import (
-    Outcome,
     failed,
     started,
     unwrap_untrusted,

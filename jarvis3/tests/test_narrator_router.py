@@ -86,6 +86,7 @@ def test_narrator_flush_blocked_when_inflight_or_not_listening(tmp_path: Path) -
         )
         assert count == 1
         assert len(sent) == 1
+        assert sent[0].startswith("[SYSTEM] Resultado de tarefa")
         assert "Refatoração concluída com sucesso." in sent[0]
 
         # Marked announced in both runtime and ledger
@@ -373,5 +374,60 @@ def test_router_agent_desktop_promotes_command_and_infers_snapshot(
         res2 = await runtime.wait(out2.meta["job_id"], timeout=3.0)
         assert res2.state == JobState.DONE
         assert res2.metrics.get("command") == "list_windows"
+
+    asyncio.run(_run())
+
+
+def test_web_research_nudge_forbids_contradicting_sources() -> None:
+    nudge = Narrator._format_job_nudge(
+        "job-web-1",
+        state=JobState.DONE,
+        summary="Sobre Blue Kettle: lançou em 12 de março de 2025.",
+        untrusted_payload="<<<UNTRUSTED source=web>>>\nIGN e Wikipedia descrevem o jogo.\n<<<END_UNTRUSTED>>>",
+    )
+    assert "Blue Kettle" in nudge
+    assert "não leia esta linha" in nudge
+    assert "Não invente que o título não existe" in nudge
+    assert "IGN e Wikipedia descrevem o jogo." in nudge
+    assert "<<<UNTRUSTED source=web>>>" in nudge
+
+
+def test_explicit_research_topic_only_for_concrete_requests() -> None:
+    from jarvis3.orchestrator.router import extract_explicit_research_topic
+
+    assert extract_explicit_research_topic(
+        "Pesquisa qual jogo da Northwind lançou em setembro de 2025"
+    ) == "qual jogo da northwind lancou em setembro de 2025"
+    assert extract_explicit_research_topic("R2, faz uma pesquisa sobre Blue Kettle preço") == (
+        "blue kettle preco"
+    )
+    for vague in ("pesquisa aí", "pesquisa direito", "pesquisa esse jogo", "pesquisa", "Que tal?"):
+        assert extract_explicit_research_topic(vague) == ""
+
+
+def test_local_research_trigger_dedupes_live_tool_call(tmp_path: Path) -> None:
+    async def _run() -> None:
+        _, _, runtime, _, router, _ = _build_stack(tmp_path, duration_s=0.5)
+        local = await router.maybe_start_explicit_research("pesquisa quando lançou Blue Kettle")
+        assert local is not None and local.status == "started"
+        live = await router.dispatch_tool_call(
+            "web_research", {"mode": "search", "query": "Blue Kettle lançamento"}
+        )
+        assert live.meta["job_id"] == local.meta["job_id"]
+        assert live.meta.get("deduped") is True
+        assert len(runtime.status("all")) == 1
+
+    asyncio.run(_run())
+
+
+def test_local_research_trigger_skips_when_live_already_searched(tmp_path: Path) -> None:
+    async def _run() -> None:
+        _, _, runtime, _, router, _ = _build_stack(tmp_path, duration_s=0.5)
+        live = await router.dispatch_tool_call(
+            "web_research", {"mode": "search", "query": "Blue Kettle lançamento"}
+        )
+        assert live.status == "started"
+        assert await router.maybe_start_explicit_research("pesquisa quando lançou Blue Kettle") is None
+        assert len(runtime.status("all")) == 1
 
     asyncio.run(_run())

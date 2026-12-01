@@ -8,8 +8,11 @@ long-running tool calls non-blockingly through JobRuntime (< 200 ms).
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 import re
+import time
 import unicodedata
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -53,8 +56,15 @@ _STOP_EXACT: frozenset[str] = frozenset(
 )
 
 _SPEAKERS_PATTERNS: tuple[str, ...] = (
-    "caixa de som",
-    "caixas de som",
+    "muda para caixa de som",
+    "mudar para caixa de som",
+    "troca para caixa de som",
+    "trocar para caixa de som",
+    "modo caixa de som",
+    "usar caixa de som",
+    "usar caixas de som",
+    "para caixa de som",
+    "para caixas de som",
     "usar speakers",
     "modo speakers",
     "muda para speakers",
@@ -109,6 +119,9 @@ _LEADING_FILLERS: tuple[str, ...] = (
     "ei jarvis ",
     "oi jarvis ",
     "jarvis ",
+    "ei r2 ",
+    "oi r2 ",
+    "r2 ",
     "e ai ",
 )
 
@@ -233,6 +246,43 @@ _CANCEL_TOOLS: frozenset[str] = frozenset(
 _PROJECT_TOOLS: frozenset[str] = frozenset(
     {"project_context"}
 )
+_MEMORY_TOOLS: frozenset[str] = frozenset(
+    {"profile_memory"}
+)
+
+# Longest first: the matched prefix is stripped to get the research topic.
+_EXPLICIT_RESEARCH_PREFIXES: tuple[str, ...] = (
+    "faz uma pesquisa sobre",
+    "faca uma pesquisa sobre",
+    "faz uma pesquisa",
+    "faca uma pesquisa",
+    "da uma pesquisada sobre",
+    "da uma pesquisada",
+    "pesquisa na internet sobre",
+    "pesquisa na internet",
+    "procura na internet sobre",
+    "procura na internet",
+    "busca na internet sobre",
+    "busca na internet",
+    "pesquisa sobre",
+    "pesquise sobre",
+    "pesquisar sobre",
+    "pesquisa ai",
+    "pesquisa pra mim",
+    "pesquisa",
+    "pesquise",
+    "pesquisar",
+)
+_RESEARCH_TOPIC_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a", "o", "as", "os", "um", "uma", "de", "do", "da", "dos", "das", "e",
+        "em", "no", "na", "nos", "nas", "pra", "para", "por", "com", "que", "se",
+        "isso", "isto", "esse", "essa", "este", "esta", "aquilo", "ai", "aqui",
+        "mim", "me", "direito", "melhor", "denovo", "novo", "fundo", "profunda",
+        "profundo", "favor", "jogo", "coisa", "assunto", "tema", "sobre", "ele", "ela",
+    }
+)
+_RESEARCH_DEDUPE_WINDOW_S = 20.0
 
 
 def _normalize(text: str) -> str:
@@ -274,6 +324,29 @@ def _matches_status_query(norm: str) -> bool:
     return _matches_phrase(norm, _STATUS_PATTERNS)
 
 
+def extract_explicit_research_topic(text: str) -> str:
+    """Return the topic of "pesquisa <assunto>" or "" when the request is vague.
+
+    Vague requests ("pesquisa aí", "pesquisa direito", "pesquisa esse jogo") depend
+    on conversation context, so Live keeps deciding the query for them.
+    """
+    norm = _strip_leading_filler(_normalize(text))
+    for wake in ("r2 ", "e2 ", "ei ", "o "):
+        if norm.startswith(wake):
+            norm = norm[len(wake) :].strip()
+    topic = ""
+    for prefix in _EXPLICIT_RESEARCH_PREFIXES:
+        if norm == prefix or norm.startswith(f"{prefix} "):
+            topic = norm[len(prefix) :].strip()
+            break
+    if not topic:
+        return ""
+    meaningful = [w for w in topic.split() if w not in _RESEARCH_TOPIC_STOPWORDS and len(w) > 1]
+    if len(meaningful) < 2:
+        return ""
+    return topic
+
+
 @dataclass
 class RouteAction:
     """Routing decision produced by OrchestratorRouter.classify_utterance()."""
@@ -297,12 +370,51 @@ class OrchestratorRouter:
         ledger: SessionLedger | None = None,
         project_manager: Any = None,
         confirm_policy: ConfirmPolicy | None = None,
+        conversation_memory: Any = None,
+        on_memory_changed: Callable[[list[str]], Any] | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._job_runtime = job_runtime
         self._narrator = narrator
         self._ledger = ledger
         self._project_manager = project_manager
         self._confirm_policy = confirm_policy
+        self._conversation_memory = conversation_memory
+        self._on_memory_changed = on_memory_changed
+        self._clock = clock
+        # (started_at, job_id, origin) where origin is "local" or "live".
+        self._recent_research: list[tuple[float, str, str]] = []
+
+    def _recent_research_job(self, origin: str) -> str:
+        now = self._clock()
+        self._recent_research = [
+            r for r in self._recent_research if now - r[0] <= _RESEARCH_DEDUPE_WINDOW_S
+        ]
+        for _ts, job_id, rec_origin in reversed(self._recent_research):
+            if rec_origin == origin:
+                return job_id
+        return ""
+
+    async def maybe_start_explicit_research(self, text: str) -> Outcome | None:
+        """Start web_research deep for "pesquisa <assunto>" without waiting for Live.
+
+        Live hears the same audio and may call web_research too; whichever comes
+        second inside the dedupe window reuses the first job.
+        """
+        topic = extract_explicit_research_topic(text)
+        if not topic or self._recent_research_job("live"):
+            return None
+        outcome = await self.dispatch_tool_call(
+            "web_research",
+            {"mode": "search", "query": topic, "depth": "deep", "source": "voice_local"},
+        )
+        if self._ledger is not None:
+            with contextlib.suppress(Exception):
+                self._ledger.append(
+                    "local_research_trigger",
+                    {"query": topic, "status": outcome.status, "job_id": outcome.meta.get("job_id", "")},
+                )
+        return outcome
 
     def classify_utterance(
         self,
@@ -395,6 +507,9 @@ class OrchestratorRouter:
 
         if clean_name in _PROJECT_TOOLS:
             return self._handle_project_context_tool(params)
+
+        if clean_name in _MEMORY_TOOLS:
+            return self._handle_profile_memory_tool(params)
 
         if clean_name == "dispatch_team":
             raw_team = str(params.get("team") or "").strip()
@@ -630,6 +745,27 @@ class OrchestratorRouter:
                     },
                 )
 
+        research_origin = ""
+        if team == "web_research":
+            research_origin = "local" if params.get("source") == "voice_local" else "live"
+            if research_origin == "live":
+                local_job = self._recent_research_job("local")
+                local_snaps = self._job_runtime.status(local_job) if local_job else []
+                if local_snaps:
+                    snap = local_snaps[0]
+                    return started(
+                        "Já estou pesquisando isso; aviso quando terminar."
+                        if not snap.state.is_terminal
+                        else "Essa pesquisa já terminou; o resultado vem no aviso.",
+                        meta={
+                            "job_id": snap.job_id,
+                            "team": snap.team,
+                            "adapter": snap.adapter_name,
+                            "state": snap.state.value,
+                            "deduped": True,
+                        },
+                    )
+
         if team == "browser_control" and intent in {"open_url", "navigate"}:
             for snap in self._job_runtime.status("all"):
                 if (
@@ -659,6 +795,9 @@ class OrchestratorRouter:
                 recoverable=True,
                 meta={"team": team, "reasons": dict(exc.reasons)},
             )
+
+        if research_origin:
+            self._recent_research.append((self._clock(), handle.job_id, research_origin))
 
         if self._confirm_policy is not None and self._is_confirmed_param(params):
             self._confirm_policy.remember_fulfilled(
@@ -964,6 +1103,153 @@ class OrchestratorRouter:
         return failed(
             f"Comando de projeto inválido: '{command}'. Use show, list ou set.",
             error_code="INVALID_PROJECT_COMMAND",
+            recoverable=True,
+            meta={"command": command},
+        )
+
+    def _notify_memory_changed(self, rel_paths: list[str]) -> None:
+        if rel_paths and callable(self._on_memory_changed):
+            with contextlib.suppress(Exception):
+                self._on_memory_changed(list(rel_paths))
+
+    def _handle_recall(self, params: dict[str, Any]) -> Outcome:
+        from jarvis3.memory.recall import format_recall_payload, search_past_conversations
+        from jarvis3.orchestrator.outcome import wrap_untrusted
+
+        ledger_path = getattr(self._ledger, "path", None)
+        if ledger_path is None:
+            return failed(
+                "Histórico de conversas não está disponível.",
+                error_code="RECALL_UNAVAILABLE",
+                recoverable=True,
+                meta={"command": "recall"},
+            )
+        query = str(params.get("query") or params.get("value") or params.get("key") or "").strip()
+        day = str(params.get("day") or "").strip()
+        if not query and not day:
+            return failed(
+                "Diga o assunto ou o dia da conversa que quer lembrar.",
+                error_code="INVALID_MEMORY_ARGS",
+                recoverable=True,
+                meta={"command": "recall"},
+            )
+        try:
+            hits, day_label = search_past_conversations(
+                Path(ledger_path).parent,
+                query,
+                day=day,
+                exclude_path=ledger_path,
+            )
+        except Exception as exc:
+            return failed(
+                f"Não consegui ler o histórico de conversas: {exc}",
+                error_code="RECALL_FAILED",
+                recoverable=True,
+                meta={"command": "recall"},
+            )
+        scope = f" de {day_label}" if day_label else ""
+        topic = f" sobre {query}" if query else ""
+        if not hits:
+            return done(
+                f"Não encontrei conversas anteriores{scope}{topic}. Não invente o que foi dito.",
+                meta={"command": "recall", "hits": 0, "query": query, "day": day_label},
+            )
+        sessions = ", ".join(f"{h.day} {h.time}".strip() for h in hits)
+        return done(
+            f"Encontrei {len(hits)} trecho(s) de conversas anteriores{scope}{topic} ({sessions}). "
+            "Resuma em voz alta o que o Rodrigo disse; falas do R2 nesses trechos podem estar erradas.",
+            untrusted_payload=wrap_untrusted("memory", format_recall_payload(hits)),
+            meta={"command": "recall", "hits": len(hits), "query": query, "day": day_label},
+        )
+
+    def _handle_profile_memory_tool(self, params: dict[str, Any]) -> Outcome:
+        command = str(params.get("command") or params.get("action") or "").strip().lower()
+        if command == "recall":
+            return self._handle_recall(params)
+        if self._conversation_memory is None:
+            return failed(
+                "Memória de perfil não está configurada.",
+                error_code="MEMORY_UNAVAILABLE",
+                recoverable=True,
+            )
+
+        command = str(
+            params.get("command") or params.get("action") or ""
+        ).strip().lower()
+        category = str(params.get("category") or "").strip()
+        key = str(params.get("key") or "").strip()
+        value = str(params.get("value") or "").strip()
+
+        if command == "remember":
+            if not key or not value:
+                return failed(
+                    "Informe chave e valor para lembrar.",
+                    error_code="INVALID_MEMORY_ARGS",
+                    recoverable=True,
+                    meta={"command": "remember"},
+                )
+            ok, msg, rel_paths = self._conversation_memory.remember(
+                category or "notes",
+                key,
+                value,
+            )
+            if not ok:
+                is_secret = (
+                    "bloqueado" in msg.lower()
+                    or "segurança" in msg.lower()
+                    or "seguranca" in msg.lower()
+                )
+                return failed(
+                    msg,
+                    error_code=(
+                        "MEMORY_SECRET_BLOCKED" if is_secret else "INVALID_MEMORY_ARGS"
+                    ),
+                    recoverable=True,
+                    meta={
+                        "command": "remember",
+                        "category": category or "notes",
+                        "key": key,
+                    },
+                )
+            self._notify_memory_changed(rel_paths)
+            return done(
+                msg,
+                meta={
+                    "command": "remember",
+                    "category": category or "notes",
+                    "key": key,
+                    "rel_paths": list(rel_paths),
+                },
+            )
+
+        if command == "forget":
+            if not key:
+                return failed(
+                    "Informe a chave para esquecer.",
+                    error_code="INVALID_MEMORY_ARGS",
+                    recoverable=True,
+                    meta={"command": "forget"},
+                )
+            ok, msg, rel_paths = self._conversation_memory.forget(
+                key,
+                category=category or None,
+            )
+            if ok and rel_paths:
+                self._notify_memory_changed(rel_paths)
+            return done(
+                msg,
+                meta={
+                    "command": "forget",
+                    "category": category or None,
+                    "key": key,
+                    "removed": bool(ok),
+                    "rel_paths": list(rel_paths),
+                },
+            )
+
+        return failed(
+            f"Comando de memória inválido: '{command}'. Use remember, forget ou recall.",
+            error_code="INVALID_MEMORY_COMMAND",
             recoverable=True,
             meta={"command": command},
         )

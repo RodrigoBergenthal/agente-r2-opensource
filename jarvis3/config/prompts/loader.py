@@ -94,10 +94,76 @@ def build_tool_declarations() -> list[dict[str, Any]]:
             },
         },
         {
+            "name": "profile_memory",
+            "description": (
+                "Salva (remember) ou esquece imediatamente (forget, sem confirmação) "
+                "fatos duradouros do perfil do usuário (identidade, preferências, "
+                "projetos, relacionamentos, desejos ou notas). Nunca grava segredos. "
+                "recall busca o que foi dito em conversas de voz anteriores "
+                "(\"o que falamos ontem sobre X?\", \"lembra do que eu disse sobre Y?\")."
+            ),
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "command": {
+                        "type": "STRING",
+                        "enum": ["remember", "forget", "recall"],
+                        "description": (
+                            "remember/forget no perfil, ou recall para buscar conversas anteriores."
+                        ),
+                    },
+                    "query": {
+                        "type": "STRING",
+                        "description": "recall: assunto a procurar nas conversas anteriores.",
+                    },
+                    "day": {
+                        "type": "STRING",
+                        "description": "recall opcional: hoje, ontem, anteontem, YYYY-MM-DD ou dd/mm.",
+                    },
+                    "category": {
+                        "type": "STRING",
+                        "enum": [
+                            "identity",
+                            "preferences",
+                            "projects",
+                            "relationships",
+                            "wishes",
+                            "notes",
+                        ],
+                        "description": (
+                            "Categoria do fato: identity, preferences, projects, "
+                            "relationships, wishes ou notes (padrão notes)."
+                        ),
+                    },
+                    "key": {
+                        "type": "STRING",
+                        "description": "Chave curta do fato a lembrar ou esquecer.",
+                    },
+                    "value": {
+                        "type": "STRING",
+                        "description": "Valor do fato (obrigatório em remember; omitido em forget).",
+                    },
+                },
+                "required": ["command", "key"],
+            },
+        },
+        {
             "name": "web_research",
             "description": (
-                "Realiza pesquisa na web de forma assíncrona e retorna resumo "
-                "com fontes verificáveis."
+                "Realiza pesquisa na web de forma assíncrona em dois tempos e retorna "
+                "resumo com fontes verificáveis: use depth='deep' direto para pedidos "
+                "explícitos de pesquisar ('pesquisa', 'pesquisa aí', 'pesquisa direito', "
+                "'pesquisa profunda', 'usa todas as ferramentas') ou após pesquisa rápida "
+                "quando o usuário disser 'aprofunda', 'pesquisa a fundo' ou 'sim' (lê até 3 "
+                "páginas públicas e sintetiza). Use depth='quick' (padrão, abre 1 página "
+                "quando o snippet for só título) para fato atual solto sem esse pedido "
+                "explícito (preço, notícia, lançamento, data, 'já lançou', 'ainda vai lançar', "
+                "o que está valendo agora) ou nome que você não reconhece, antes de responder "
+                "de cabeça. Não diga que não sabe nem que é projeto de fãs antes do retorno, "
+                "nunca diga 'não existe' ou 'as fontes não apontam um título' quando a página "
+                "não foi lida ou só se viu o título da lista, responda com o fato concreto "
+                "(nome, data ou número) que veio da fonte e não contradiga as fontes. "
+                "Nunca use dispatch_team, Hermes ou OpenBot para pesquisa web."
             ),
             "parameters": {
                 "type": "OBJECT",
@@ -122,7 +188,7 @@ def build_tool_declarations() -> list[dict[str, Any]]:
                 "Windows. Use command='open_app' para abrir apps (Bloco de Notas/"
                 "notepad, Calculadora, etc.); "
                 "command='snapshot' para ler a tela (incluindo Cursor "
-                "ou a própria HUD do Jarvis — leitura ok); "
+                "ou a própria HUD do R2 — leitura ok); "
                 "command='list_windows' para listar janelas; "
                 "command='read_selection' ou 'clipboard_get' para texto selecionado/"
                 "clipboard (a árvore de acessibilidade do Cursor quase nunca inclui "
@@ -187,9 +253,9 @@ def build_tool_declarations() -> list[dict[str, Any]]:
             "name": "drive_sync",
             "description": (
                 "Salva texto/artefato sanitizado na pasta dedicada do Google Drive "
-                "(Jarvis 3.0/{memory,research,plans,artifacts}), cria/verifica a árvore "
+                "(R2/{memory,research,plans,artifacts}), cria/verifica a árvore "
                 "de pastas (ensure_folders) ou consulta status do OAuth Drive. "
-                "Nunca envia .env/tokens. Ao concluir, diga 'Salvei em Drive → Jarvis 3.0 / ...'."
+                "Nunca envia .env/tokens. Ao concluir, diga 'Salvei em Drive → R2 / ...'."
             ),
             "parameters": {
                 "type": "OBJECT",
@@ -210,7 +276,7 @@ def build_tool_declarations() -> list[dict[str, Any]]:
                     "subfolder": {
                         "type": "STRING",
                         "enum": ["memory", "research", "plans", "artifacts"],
-                        "description": "Subpasta sob Jarvis 3.0/ (default artifacts).",
+                        "description": "Subpasta sob R2/ (default artifacts).",
                     },
                 },
                 "required": ["command"],

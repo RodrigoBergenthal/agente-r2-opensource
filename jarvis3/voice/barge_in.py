@@ -18,10 +18,10 @@ VALID_PROFILES: tuple[AudioProfile, ...] = ("notebook_headset", "speakers")
 
 STOP_COMMANDS: tuple[str, ...] = ("para", "chega", "silêncio", "silencio", "pare")
 _STOP_COMMAND_SET = frozenset(STOP_COMMANDS)
-_WAKE_TOKENS = frozenset({"jarvis"})
+_WAKE_TOKENS = frozenset({"jarvis", "r2"})
 # Short adverbs/particles that may follow a stop verb ("para aí", "chega já").
 _STOP_MODIFIERS = frozenset({"ai", "aí", "ja", "já", "agora", "la", "lá", "logo", "isso"})
-_TOKEN_RE = re.compile(r"[^\W\d_]+", re.UNICODE)
+_TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 
 
 @dataclass

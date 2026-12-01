@@ -1,24 +1,17 @@
 # Jarvis 3.0 — Status do projeto
 
-**Atualizado:** 2026-11-21  
+**Atualizado:** 2026-11-30  
 **Dono:** Rodrigo Bergenthal  
-**Decisão de arquitetura:** Opção B — núcleo novo (`jarvis3/`) + portar o que vale do 2.0 (`jarvis2.0/` congelado e 100% intacto)  
-**Estado do código (P0):** **Núcleo B completo em código (P0.1 → P0.6)**  
-**Testes atuais:** **356 passed** (`QT_QPA_PLATFORM=offscreen py -m pytest jarvis3/tests -v` em Python 3.13 + PyQt6)  
-**Última fatia concluída (código + testes + campo):** **Dynamic Island MVP (Fatia 1)** — research (`docs/JARVIS_3.0_ISLAND_RESEARCH.md`), `MascotWidget`, `DynamicIslandWindow`, toggle `HudMainWindow` + `--hud-mode` — **DONE** + **FIELD OK** (Rodrigo, 2026-11-21: *"muito bom"*) + **Island Hygiene Audit DONE** (`docs/JARVIS_3.0_ISLAND_HYGIENE_REPORT.md`: checklist 10/10 PASS, flaky `test_confirm_inline_*` resolvido de forma determinística). Coucou-parity extras (agent ticker, richer approve UX, etc.) = **deferred / sob demanda**.  
-**Browser campo:** P1.2b–d **PASS** (2026-11-21).  
-**Áudio TTS playback:** hotfix writer bloqueante — **field PASS** (review Neon opcional; não bloqueia P1).  
-**Field smoke Drive+Calendar:** **BLOCKED / deferred** — pasta `%LOCALAPPDATA%\Jarvis3\secrets\` já existe; `oauth_client.json` ainda em falta (Rodrigo: *"depois pegamos essa credencial"*). Sem fake credentials. **Permanece na pipeline** (campo).  
-**Próxima sessão (docs):** **DOC HYGIENE** — inventário keep/archive de prompts `.md` obsoletos + mds stale (`docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md`); **sem delete nesta noite** — amanhã decidir archive vs delete.  
-**Próximo passo ativo (código/pipeline):** Google OAuth smoke quando `oauth_client.json` existir; senão **P2 Colab real ONLY** depois do smoke (ou quando Rodrigo puxar Colab). Coucou-parity **deferred / sob demanda**.  
-**Próximo passo P1 campo:** dropar `oauth_client.json` → `authorize_interactive` → smoke voz Drive + Calendar.  
-**Fila Rodrigo (2026-11-21, atualizada):** ⓪ **DOC HYGIENE** (amanhã; prompts DONE → `docs/archive/prompts/` ou delete) → ① Island MVP **FIELD OK** / hygiene **DONE** → ② Google OAuth smoke (quando creds) → ③ **P2: Colab real ONLY** → ④ chips/phone opcional → ⑤ **P3**.  
-**DO NOW (amanhã):** colar `docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md` §0 (Neon ou Cursor) — listar KEEP vs ARCHIVE; mover/apagar só após OK do Rodrigo. Depois: OAuth se creds / P2 Colab.  
-**Nota teste:** `test_confirm_inline_*` **resolvido** (`PreciseTimer` + `delta <= 0.05` + `clock` injetável + polling limitado; 5/5 consecutivo + 356/356 na suíte completa).  
-**Resume OAuth (one-liner, após client JSON no sítio):**  
-`py -c "from jarvis3.google.oauth import GoogleOAuthStore; GoogleOAuthStore().authorize_interactive(); print(GoogleOAuthStore().status())"`  
-**Sob demanda (não filar):** Island Coucou-parity (agent ticker / richer approve) · Speakers barge-in · OS utils · Gmail · Docs/Sheets · Hermes/OpenBot real · review áudio Neon.  
+**Assistente:** **R2** (pacote, comando e segredos continuam `jarvis3`, `py -m jarvis3.app`, `%LOCALAPPDATA%\Jarvis3\secrets\`)  
+**Decisão de arquitetura:** Opção B — núcleo novo (`jarvis3/`); `jarvis2.0/` e `Jarvis_base/` congelados  
+**Testes atuais:** **403 passed** (`QT_QPA_PLATFORM=offscreen py -m pytest jarvis3/tests -q`, Python 3.13, 2026-11-30)  
+**Última fatia concluída:** **Pesquisa Web Factual** — a voz fala o fato da fonte; "pesquisa" vai para `depth="deep"` (tabela §2).  
+**No código e em campo (2026-11-30):** voz Charon pt-BR · saudação "Pronto, o que posso ajudar?" no start · relógio `[AGORA]` (Brasília) no prompt do Live · HUD Sair/Reiniciar · memória `profile.md` + digest de sessão · Drive/Calendar com OAuth autorizado na máquina (pasta Drive `R2`).  
+**Revisão geral (2026-11-30):** defeitos e próximas atualizações em `docs/JARVIS_3.0_REVISAO_GERAL_2026-11-30.md`.  
+**Sob demanda (não filar):** Island Coucou-parity · Speakers barge-in · OS utils · Gmail · Docs/Sheets · Hermes/OpenBot real · P2 Colab.  
 **Critério de saída do P0 (Dia Golden Path):** **APROVADO PELO RODRIGO (8/8 por voz)** — 2026-11-21
+
+> Cabeçalho anterior (2026-11-21, OAuth bloqueado e memória não implementada) ficou obsoleto; o histórico de cada fatia está na tabela §2.
 
 ---
 
@@ -62,6 +55,10 @@ Manter o Jarvis modular por contratos (`start/status/cancel/result`) para permit
 | **P1.4** | Google Calendar opt-in incremental: `google.yaml` (`calendar.events` só com `calendar.enabled=true`, `drive.file` + `include_granted_scopes` preservados, zero Gmail/Docs), `scopes_for_enabled_connectors` + `GoogleOAuthStore` (`missing_scopes`), `CalendarClient` v3, `CalendarSyncAdapter` (`status`, `list_events` read-only + `<<<UNTRUSTED source=calendar>>>`, `create_event` fail-closed ConfirmPolicy Nível 1, boot `degraded` sem `oauth_client.json`), wiring (`teams.yaml`, prompts, router, narrator, `app.py`) + testes offline | **345** |
 | **Dynamic Island MVP (Fatia 1)** | Research (`docs/JARVIS_3.0_ISLAND_RESEARCH.md`: Coucou Swift vs Tauri + split license, 5 refs, padrões PyQt6), `MascotWidget` (`QPainter` squircle/olhos, 100% event-driven, `VoiceStateChanged`/`AudioLevelSample`), `DynamicIslandWindow` (frameless AOT `Tool` translucente top-center, `WA_ShowWithoutActivating`, jobs live + `CancelJob`, Live health line, confirm inline fail-closed com lock+timeout 1Hz, hover/expand + tail `LogAppended`), `ISLAND_STYLESHEET`, `create_hud_shell` / `launch_hud(..., mode)` + toggle `HudMainWindow` fallback + CLI `--hud-mode {island,full}` + 10 testes offscreen (`test_hud_island.py`) | **355** |
 | **Island Hygiene Audit** | Auditoria read-only dos 7 alvos (`docs/JARVIS_3.0_ISLAND_HYGIENE_REPORT.md`, checklist 10/10 PASS), fix determinístico do flaky `test_confirm_inline_*` (`PreciseTimer`, `delta <= 0.05`, `clock` injetável, polling limitado + novo teste determinístico), desconexão de `primaryScreenChanged` em `closeEvent`, PEP 8 `logger` em `main_window.py` | **356** |
+| **Memória de Conversas** | `ConversationMemoryStore` (`jarvis3/memory/conversation.py`: `profile.md` 6 categorias, `remember`/`forget`, digest determinístico pt-BR no idle `1200s`/shutdown sem segredos, `build_memory_prompt_block` ≤900/≤420/3 digests), `DriveClient.upsert_text` + `ensure_child_folder` (`Jarvis 3.0/memory/` e `memory/sessions/`), tool `profile_memory` (`loader.py`, prompts, `router.py`, `app.py`, sync assíncrono não-bloqueante) + 6 testes offline (`test_memory_conversation.py`) | **365** |
+| **Pesquisa Web Rápida + Profunda** | `WebResearchAdapter` (`jarvis3/adapters/web_research/adapter.py`: `depth="quick"` padrão com 2–3 fontes + URL + `"Quer que eu aprofunde?"` sem `fetch_page`; `depth="deep"` até 3 páginas públicas distintas via `validate_public_url`/anti-SSRF com tolerância a falha parcial e síntese concordâncias/divergências/datas/URLs em `<<<UNTRUSTED source=web>>>`), prompts/tool (`system_core.md`, `mode_companion.md`, `mode_foreman.md`, `loader.py`) obrigando `web_research` em fato atual e proibindo Hermes/OpenBot/`dispatch_team` + 8 testes offline (`test_web_research_depth.py`) | **374** |
+| **Identidade R2** | Assistente agora é **R2** (tom maduro Jarvis+Alfred sem gíria jovem, título HUD/Island `"R2"` e `speaker="R2"`, wake tokens `r2`), voz **Charon** (`settings.yaml`, `live_client.py`, `app.py`), pasta Drive **R2** com rename automático in-place de `Jarvis 3.0` → `R2` (`py -m jarvis3.app` e `%LOCALAPPDATA%\Jarvis3\secrets\` intactos) + 6 novos testes (`test_r2_identity.py`, `test_hud_island.py`) | **380** |
+| **Pesquisa Web Factual** | Fato concreto (nome/data/número) direto na voz em `WebResearchAdapter` (`_is_title_or_list_stub`, `_extract_fact_sentences`, fallback `quick` abrindo 1 URL pública com SSRF mantido quando snippet é só título/lista, `deep` com fatos no `voice_summary` sem `"veja o painel"`), ledger honesto (`backend="web_research:deep"` + `short_summary` não-vazio) e prompts roteando `"pesquisa"`/`"pesquisa aí"`/`"pesquisa direito"`/`"pesquisa profunda"`/`"usa todas as ferramentas"` direto para `depth="deep"` + 6 novos testes offline (`test_web_research_depth.py`) | **389** |
 
 ### 2.1 Documentação de referência (Planejamento)
 
@@ -176,7 +173,7 @@ Golden Path 8/8 aprovado. **P1.1–P1.4 + P1.2b–d + áudio TTS + Dynamic Islan
 
 ### 5.4 Ponteiros pós-island / pós-smoke
 
-- **Dynamic Island MVP (Fatia 1)** — **FIELD OK** (`island_window.py` + `mascot_widget.py`); Coucou-parity = sob demanda.
+- **Dynamic Island MVP (Fatia 1)** — **FIELD OK** (`island_window.py` + `mascot_widget.py`); Coucou-parity = sob demanda. **Hotfix UX:** HUD completo → Ilha via botão `Ilha` / X / `Ctrl+Shift+H` / frase `volta ilha`.
 - **P2 Colab real ONLY** após smoke Drive+Calendar PASS — `docs/JARVIS_3.0_ROADMAP.md` §P2; casa/HA deferred.
 - **Phone `dashboard/` / chips** — sob pedido.
 - **P3** — otimização & escala (ROADMAP).

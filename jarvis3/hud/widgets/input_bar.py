@@ -1,16 +1,44 @@
 from __future__ import annotations
 
+import re
+import unicodedata
+
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLineEdit, QPushButton, QWidget
 
 from jarvis3.hud.events import AttachPath, SubmitUserText
 
+# pt-BR / simple EN phrases → return to Dynamic Island (no Live submit)
+_ISLAND_RETURN_RE = re.compile(
+    r"^(?:"
+    r"volta(?:r)?(?:\s+(?:a|à|pra|para))?\s+ilha"
+    r"|mostra(?:r)?(?:\s+(?:a|à))?\s+ilha"
+    r"|modo\s+ilha"
+    r"|voltar\s+island"
+    r")$",
+    re.IGNORECASE,
+)
+
+
+def _normalize_island_command(text: str) -> str:
+    collapsed = " ".join(text.strip().split())
+    # Fold accents so "à ilha" / "a ilha" both match
+    folded = unicodedata.normalize("NFKD", collapsed)
+    folded = "".join(ch for ch in folded if not unicodedata.combining(ch))
+    return folded.casefold()
+
+
+def is_island_return_command(text: str) -> bool:
+    """True when typed text is a return-to-island phrase (not a Live prompt)."""
+    return bool(_ISLAND_RETURN_RE.match(_normalize_island_command(text)))
+
 
 class InputBar(QFrame):
     """Text command input with static-border file/folder drag-and-drop."""
 
     command_requested = pyqtSignal(object)
+    toggle_island_requested = pyqtSignal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -51,6 +79,9 @@ class InputBar(QFrame):
         if not text:
             return
         self.line_edit.clear()
+        if is_island_return_command(text):
+            self.toggle_island_requested.emit()
+            return
         self.command_requested.emit(SubmitUserText(text=text))
 
     def focus_input(self) -> None:

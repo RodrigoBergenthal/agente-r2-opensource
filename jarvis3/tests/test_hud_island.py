@@ -30,12 +30,15 @@ from jarvis3.hud.events import (
     JobUpdated,
     LiveHealthUpdated,
     LogAppended,
+    RequestShutdown,
     ResolveConfirm,
+    SubmitUserText,
     UiCommand,
     VoiceStateChanged,
 )
 from jarvis3.hud.island_window import MAX_RECENT_LOGS
 from jarvis3.hud.main_window import create_hud_shell
+from jarvis3.hud.widgets.input_bar import is_island_return_command
 
 
 @pytest.fixture(scope="session")
@@ -453,6 +456,7 @@ def test_toggle_full_hud_shares_bridge_and_switches_windows(qapp: QApplication) 
         assert island.isVisible() is True
         assert full_win.isVisible() is False
     finally:
+        full_win.close_returns_to_island = False
         island.close()
         full_win.close()
 
@@ -470,6 +474,63 @@ def test_create_hud_shell_full_mode_starts_with_main_window(qapp: QApplication) 
         assert full_win.isVisible() is True
         assert full_win.windowTitle() == "Jarvis 3.0 — Custom"
     finally:
+        full_win.close_returns_to_island = False
+        island.close()
+        full_win.close()
+
+
+def test_island_return_phrases_normalize() -> None:
+    assert is_island_return_command("volta ilha")
+    assert is_island_return_command("Voltar à Ilha")
+    assert is_island_return_command("mostra ilha")
+    assert is_island_return_command("modo ilha")
+    assert is_island_return_command("voltar island")
+    assert not is_island_return_command("cria um plano")
+    assert not is_island_return_command("ilha amanhã")
+
+
+def test_full_hud_ilha_button_and_close_returns_to_island(qapp: QApplication) -> None:
+    bridge = QtUiBridge()
+    dispatched: list[UiCommand] = []
+    bridge.set_command_handler(dispatched.append)
+    island, full_win, _toggle = create_hud_shell(bridge, mode="full")
+    try:
+        _drain_qt_events(20)
+        assert full_win.close_returns_to_island is False
+        assert full_win.island_mode_button.objectName() == "IslandModeButton"
+        assert full_win.quit_button.text() == "Sair"
+        assert full_win.restart_button.text() == "Reiniciar"
+        assert island.quit_button.text() == "Sair"
+        assert island.restart_button.text() == "Reiniciar"
+        assert "Dynamic Island" in (full_win.island_mode_button.toolTip() or "")
+
+        # Visible Ilha button → hide full, show island
+        full_win.island_mode_button.click()
+        _drain_qt_events(20)
+        assert island.isVisible() is True
+        assert full_win.isVisible() is False
+
+        island.toggle_full_hud_requested.emit()
+        _drain_qt_events(20)
+        assert full_win.isVisible() is True
+
+        # Window X shuts down instead of returning to the island
+        full_win.close()
+        _drain_qt_events(20)
+        assert full_win.isVisible() is False
+        assert any(isinstance(c, RequestShutdown) for c in dispatched)
+
+        # Typed phrase also returns without Live SubmitUserText
+        island.toggle_full_hud_requested.emit()
+        _drain_qt_events(20)
+        full_win.input_bar.line_edit.setText("volta ilha")
+        full_win.input_bar.send_button.click()
+        _drain_qt_events(20)
+        assert island.isVisible() is True
+        assert full_win.isVisible() is False
+        assert not any(isinstance(c, SubmitUserText) for c in dispatched)
+    finally:
+        full_win.close_returns_to_island = False
         island.close()
         full_win.close()
 
@@ -485,9 +546,10 @@ def test_app_cli_hud_mode_flag_and_dispatch(monkeypatch: pytest.MonkeyPatch) -> 
 
     class _FakeHudModule:
         @staticmethod
-        def launch_hud(args: Any, *, mode: str = "island") -> int:
+        def launch_hud(args: Any, *, title: str = "R2", mode: str = "island") -> int:
             captured["args_mode"] = args.hud_mode
             captured["kw_mode"] = mode
+            captured["title"] = title
             return 0
 
     monkeypatch.setattr(
@@ -497,4 +559,16 @@ def test_app_cli_hud_mode_flag_and_dispatch(monkeypatch: pytest.MonkeyPatch) -> 
 
     rc = app_main(["--hud-mode", "full", "--no-mic"])
     assert rc == 0
-    assert captured == {"args_mode": "full", "kw_mode": "full"}
+    assert captured == {"args_mode": "full", "kw_mode": "full", "title": "R2"}
+
+
+def test_hud_and_dynamic_island_visible_titles_are_r2(qapp: QApplication) -> None:
+    bridge = QtUiBridge()
+    hud = HudMainWindow(bridge)
+    island = DynamicIslandWindow(bridge)
+    try:
+        assert hud.windowTitle() == "R2"
+        assert island.windowTitle() == "R2"
+    finally:
+        island.close()
+        hud.close()

@@ -165,7 +165,13 @@ class GoogleOAuthStore:
         )
 
     def _run_installed_app_flow(self) -> Any:
+        import os
+
         from google_auth_oauthlib.flow import InstalledAppFlow
+
+        # include_granted_scopes returns a superset (e.g. calendar > calendar.events).
+        # oauthlib treats that as an error unless this is set before fetch_token.
+        os.environ.setdefault("OAUTHLIB_RELAX_TOKEN_SCOPE", "1")
 
         flow = InstalledAppFlow.from_client_secrets_file(
             str(self._client_path),

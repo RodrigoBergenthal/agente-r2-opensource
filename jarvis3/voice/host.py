@@ -50,6 +50,7 @@ class VoiceHost:
         tail_ms: float = 250.0,
         enable_mic_loop: bool = True,
         stream_mic_while_speaking: bool = False,
+        greet_on_start: bool = False,
     ) -> None:
         self.live_client = live_client
         self.audio_io = audio_io
@@ -66,6 +67,7 @@ class VoiceHost:
         self._stopping = False
         self._interrupted: bool = False
         self._stream_mic_while_speaking: bool = bool(stream_mic_while_speaking)
+        self._greet_on_start: bool = bool(greet_on_start)
         self._tail_ms: float = max(0.0, float(tail_ms))
         self._tail_until: float = 0.0
         self._enable_mic_loop: bool = bool(enable_mic_loop)
@@ -145,6 +147,28 @@ class VoiceHost:
                 name="jarvis3:voice_host_mic",
             )
         self._log("VoiceHost started")
+        await self._speak_ready_greeting()
+
+    async def _speak_ready_greeting(self) -> None:
+        """Ask Live to say one short ready line. Startup and process restart only."""
+        if not self._greet_on_start or self._stopping or self.state == "MUTED":
+            return
+        if not self.live_client.connected:
+            return
+        try:
+            await self.live_client.safe_send_client_content(
+                (
+                    "[SYSTEM] A sessão de voz acabou de iniciar. "
+                    "Fale em voz alta, em português do Brasil, com sotaque brasileiro (pt-BR). "
+                    "Nunca use sotaque de Portugal. "
+                    "Diga exatamente esta frase, sem acrescentar nada: "
+                    "\"Pronto, o que posso ajudar?\" "
+                    "Não chame ferramentas. Não explique o sistema."
+                ),
+                turn_complete=True,
+            )
+        except Exception:
+            logger.debug("Ready greeting skipped", exc_info=True)
 
     async def stop(self) -> None:
         """Stop mic & receive loops, watchdog, subscriptions, Live client, and AudioIO."""
@@ -381,6 +405,13 @@ class VoiceHost:
                     )
                 return True, action.kind
 
+        start_research = getattr(self.router, "maybe_start_explicit_research", None)
+        if callable(start_research):
+            try:
+                await start_research(clean)
+            except Exception:
+                logger.debug("Explicit research trigger failed", exc_info=True)
+
         # Regular companion turn: arm watchdog waiting for Live reply.
         if self.watchdog is not None:
             self.watchdog.arm()
@@ -446,13 +477,22 @@ class VoiceHost:
                     await self.live_client.send_realtime_audio(pcm)
                 return True
 
-        # Default (like Jarvis 2.0): do not stream mic while speaking — prevents
-        # Gemini Live from hearing its own playback and cutting mid-sentence.
-        if (
-            not self._stream_mic_while_speaking
-            and (was_speaking or in_tail)
-        ):
-            return False
+        # Default (like Jarvis 2.0): do not stream mic while speaking, while the
+        # hardware speaker buffer is still draining after turn_complete, or during
+        # tail_ms — prevents Gemini Live from hearing its own playback.
+        if not self._stream_mic_while_speaking:
+            if (
+                getattr(self.audio_io, "drains_playback_async", False)
+                and self.audio_io.is_playing()
+            ):
+                if self._tail_ms > 0.0:
+                    self._tail_until = max(
+                        self._tail_until,
+                        time.monotonic() + (self._tail_ms / 1000.0),
+                    )
+                return False
+            if was_speaking or in_tail:
+                return False
 
         if (
             self.barge_in.profile == "speakers"

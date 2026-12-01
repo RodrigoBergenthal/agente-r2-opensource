@@ -24,7 +24,7 @@ import math
 import sys
 import time
 from collections import deque
-from typing import Any, Callable
+from typing import Callable
 
 from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
@@ -64,7 +64,7 @@ from jarvis3.hud.widgets.mascot_widget import MascotWidget
 
 ACTIVE_JOB_STATUSES = frozenset({"QUEUED", "RUNNING", "AWAITING_CONFIRM"})
 MAX_RECENT_LOGS = 8
-_COMPACT_WIDTH = 310
+_COMPACT_WIDTH = 520
 _EXPANDED_WIDTH = 430
 _SW_SHOWNOACTIVATE = 4
 
@@ -116,6 +116,8 @@ class DynamicIslandWindow(QWidget):
     """Compact top-center Dynamic Island shell with inline confirm & live job strip."""
 
     toggle_full_hud_requested = pyqtSignal()
+    quit_requested = pyqtSignal()
+    restart_requested = pyqtSignal()
 
     def __init__(
         self,
@@ -151,10 +153,11 @@ class DynamicIslandWindow(QWidget):
 
         # Screen signal tracking
         self._connected_screen: QScreen | None = None
+        self.suppress_quit_on_close = False
 
         # Window flags & attributes (non-activating, translucent, taskbar-free)
         self.setObjectName("DynamicIslandWindow")
-        self.setWindowTitle("JarvisIslandShell")
+        self.setWindowTitle("R2")
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
@@ -221,8 +224,20 @@ class DynamicIslandWindow(QWidget):
 
         self.compact_hud_button = QPushButton("HUD", self.capsule)
         self.compact_hud_button.setObjectName("DynamicIslandCompactHudButton")
-        self.compact_hud_button.setToolTip("Alternar HUD Completo (Ctrl+Shift+H)")
+        self.compact_hud_button.setToolTip(
+            "Abrir HUD completo (Ctrl+Shift+H)"
+        )
         self.compact_hud_button.clicked.connect(self.toggle_full_hud_requested.emit)
+
+        self.restart_button = QPushButton("Reiniciar", self.capsule)
+        self.restart_button.setObjectName("DynamicIslandCompactHudButton")
+        self.restart_button.setToolTip("Fecha, grava a memória da sessão e abre o R2 de novo")
+        self.restart_button.clicked.connect(self.restart_requested.emit)
+
+        self.quit_button = QPushButton("Sair", self.capsule)
+        self.quit_button.setObjectName("DynamicIslandCompactHudButton")
+        self.quit_button.setToolTip("Fecha o R2 e grava a memória da sessão")
+        self.quit_button.clicked.connect(self.quit_requested.emit)
 
         compact_row.addWidget(self.mascot)
         compact_row.addWidget(self.voice_label)
@@ -231,6 +246,8 @@ class DynamicIslandWindow(QWidget):
         compact_row.addWidget(self.health_dot)
         compact_row.addWidget(self.health_tag)
         compact_row.addWidget(self.compact_hud_button)
+        compact_row.addWidget(self.restart_button)
+        compact_row.addWidget(self.quit_button)
 
         capsule_layout.addLayout(compact_row)
 
@@ -334,7 +351,9 @@ class DynamicIslandWindow(QWidget):
 
         self.full_hud_button = QPushButton("HUD Completo", self.expanded_container)
         self.full_hud_button.setObjectName("DynamicIslandFullHudButton")
-        self.full_hud_button.setToolTip("Abrir HUD completo (Ctrl+Shift+H)")
+        self.full_hud_button.setToolTip(
+            "Abrir HUD completo (Ctrl+Shift+H)"
+        )
         self.full_hud_button.clicked.connect(self.toggle_full_hud_requested.emit)
         footer_row.addWidget(self.full_hud_button)
 
@@ -654,6 +673,8 @@ class DynamicIslandWindow(QWidget):
             except (TypeError, RuntimeError):
                 pass
         self._bind_screen(None)
+        if not self.suppress_quit_on_close:
+            self.quit_requested.emit()
         event.accept()
 
     def _sync_geometry(self) -> None:

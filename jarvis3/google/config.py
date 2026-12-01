@@ -20,7 +20,7 @@ def load_google_config(path: Path | str | None = None) -> dict[str, Any]:
         return {
             "version": 1,
             "oauth": {"enabled": True, "scopes": ["https://www.googleapis.com/auth/drive.file"]},
-            "drive": {"enabled": True, "root_folder_name": "Jarvis 3.0"},
+            "drive": {"enabled": True, "root_folder_name": "R2"},
         }
     raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
     if not isinstance(raw, dict):

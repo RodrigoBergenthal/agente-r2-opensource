@@ -79,6 +79,26 @@ QPushButton:disabled {
     border-color: #222B37;
 }
 
+QPushButton#IslandModeButton {
+    background-color: #1D4ED8;
+    color: #FFFFFF;
+    border: 1px solid #3B82F6;
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 22px;
+}
+
+QPushButton#IslandModeButton:hover {
+    background-color: #2563EB;
+    border-color: #60A5FA;
+}
+
+QPushButton#IslandModeButton:pressed {
+    background-color: #1E40AF;
+}
+
 QComboBox {
     background-color: #1E2733;
     color: #E6EDF3;

@@ -54,6 +54,10 @@ def pcm_rms(pcm: bytes) -> float:
 class AudioIO(ABC):
     """Abstract full-duplex PCM16 mono audio I/O interface."""
 
+    # True when a background hardware writer drains playback buffers asynchronously
+    # (so `is_playing()` reflects real speaker activity even after `turn_complete`).
+    drains_playback_async: bool = False
+
     @abstractmethod
     async def read_chunk(self) -> bytes | None:
         """Read next microphone capture chunk (PCM16 mono @ 16 kHz) or None if closed/empty."""
@@ -156,6 +160,8 @@ class SoundDeviceAudioIO(AudioIO):
     must win the GIL every 50 ms or PortAudio plays silence, which made TTS choppy
     as event-loop load grew; ``stream.write`` blocks in C with the GIL released.
     """
+
+    drains_playback_async: bool = True
 
     def __init__(
         self,

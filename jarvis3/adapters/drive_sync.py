@@ -121,7 +121,7 @@ class DriveSyncAdapter(BaseAdapter):
                     st = self._oauth.status()
                     root_name = str(
                         (self._cfg.get("drive") or {}).get("root_folder_name")
-                        or "Jarvis 3.0"
+                        or "R2"
                     )
                     summary = (
                         f"Drive pronto (pasta dedicada: {root_name})."

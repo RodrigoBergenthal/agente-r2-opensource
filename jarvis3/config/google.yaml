@@ -16,9 +16,11 @@ oauth:
 
 drive:
   enabled: true
-  # Dedicated root folder created/owned by Jarvis under My Drive (drive.file).
+  # Dedicated root folder created/owned by R2 under My Drive (drive.file).
+  # If a legacy "Jarvis 3.0" folder created by the app already exists in My Drive,
+  # DriveClient.ensure_root_folder() automatically renames it to "R2" in place.
   # Spaces are natively supported in Drive v3 q= queries (escaped in drive.py).
-  root_folder_name: "Jarvis 3.0"
+  root_folder_name: "R2"
   subfolders:
     memory: "memory"
     research: "research"

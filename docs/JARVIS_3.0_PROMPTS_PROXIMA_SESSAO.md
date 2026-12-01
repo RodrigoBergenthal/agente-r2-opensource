@@ -1,17 +1,16 @@
 # Jarvis 3.0 — Prompts prontos (próxima sessão)
 
-**Próxima sessão (amanhã):** **DOC HYGIENE** — colar `docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md` §0 (Neon **ou** Cursor). Inventário keep/archive de prompts DONE + mds stale; **default archive** → `docs/archive/prompts/` (delete só se Rodrigo preferir). **Sem delete nesta noite** — só listar e executar amanhã com OK.  
-**Última fatia concluída (código):** **Dynamic Island MVP (Fatia 1)** — **FIELD OK** + **Island Hygiene Audit DONE** (**356 passed**). Coucou-parity = **deferred / sob demanda**.  
-**Contexto:** P1.1–P1.4 + browser P1.2b–d + áudio TTS field PASS; Island research + hygiene report = histórico útil (KEEP ou `docs/archive/` se Rodrigo quiser).  
-**Modelo:** Gemini Neon (**swarm ok**) ou Cursor. Opção B: `docs/` (+ `docs/archive/` se criar); **não tocar `jarvis3/`** salvo path de doc quebrado. Sem commit unless asked.  
-**Field smoke Drive+Calendar:** **BLOCKED / deferred** — `oauth_client.json` ainda missing.  
-**Depois da higiene (pipeline código):** OAuth smoke **quando creds** · senão **P2 Colab real ONLY**.  
-**Resume OAuth (quando credencial):** dropar `oauth_client.json` →  
-`py -c "from jarvis3.google.oauth import GoogleOAuthStore; GoogleOAuthStore().authorize_interactive(); print(GoogleOAuthStore().status())"`  
-→ smoke voz Drive + Calendar → **P2 Colab ONLY**.  
-**Fila:** ⓪ **DOC HYGIENE** (amanhã) · ① Island **FIELD OK** / hygiene **DONE** · ② Google smoke (creds) · ③ P2 Colab · ④ chips/phone opcional · ⑤ P3.  
-**Sob demanda (não filar):** Island Coucou-parity · Speakers · OS · Gmail · Docs/Sheets · Hermes · review áudio Neon.  
-**Estado:** P0 8/8 · P1 + Island DONE (**356**) · smoke OAuth **BLOCKED** · **next = docs hygiene**.
+**Estado (2026-11-30, noite):** revisão geral + hotfixes aplicados e **testados por voz (Rodrigo: "tudo certo, melhorou")** · **403 passed**. Pesquisa: trecho da página na voz, `[SYSTEM]` nos nudges, página certa, gatilho "pesquisa X", leitor `gemini-3.5-flash-lite` (grátis), ano em "último/atual". Memória: digest só falas do Rodrigo, `recall` de conversas passadas, fuso real.  
+**Amanhã (escolher 1 por sessão):**
+1. Resumo de sessão por modelo (Flash-Lite grátis) no lugar das palavras-chave.
+2. Salvar pesquisa profunda no Drive `R2/research/`.
+3. Teste de pesquisa repetível (≈20 perguntas com resultados salvos, offline).
+4. Recall por sentido (hoje é por palavra: "bike" não acha "bicicleta").
+5. Cotação/placar em tempo real (páginas JS → browser ou API dedicada).
+6. Doc hygiene (`PROMPT_DOC_HYGIENE`), roadmap (Colab, Gmail, HA, phone), rename `jarvis3`→`r2` — sob demanda.  
+Detalhes em `docs/JARVIS_3.0_REVISAO_GERAL_2026-11-30.md`. Uma fatia por prompt Neon; Opção B `jarvis3/` only; sem commit unless asked.  
+**Docs (fila):** **DOC HYGIENE** permanece — `docs/JARVIS_3.0_PROMPT_DOC_HYGIENE.md` §0; sem delete sem OK do Rodrigo.  
+**Sob demanda (não filar):** Island Coucou-parity · Speakers · OS · Gmail · Docs/Sheets · Hermes · P2 Colab.
 
 Arquivo histórico abaixo (P0.5.x) = candidato a archive na higiene; **não** colar P0 agora.
 

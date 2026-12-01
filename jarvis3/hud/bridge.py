@@ -473,7 +473,7 @@ class HudRuntimeWiring:
                 self._bridge.emit_event(
                     LogAppended(
                         ts=float(event.ts),
-                        speaker="Jarvis",
+                        speaker="R2",
                         text=text,
                         level="info",
                     )

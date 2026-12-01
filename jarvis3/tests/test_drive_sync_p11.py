@@ -21,7 +21,7 @@ def test_google_yaml_loads_drive_file_scope_only() -> None:
     cfg = load_google_config()
     scopes = (cfg.get("oauth") or {}).get("scopes") or []
     assert scopes == ["https://www.googleapis.com/auth/drive.file"]
-    assert (cfg.get("drive") or {}).get("root_folder_name") == "Jarvis 3.0"
+    assert (cfg.get("drive") or {}).get("root_folder_name") == "R2"
 
 
 def test_secrets_paths_default_outside_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -284,7 +284,7 @@ async def test_router_forwards_filename_and_subfolder_to_drive_sync() -> None:
     assert result.state == JobState.DONE
     assert result.outcome.meta["filename"] == "plano_semana.md"
     assert result.outcome.meta["subfolder"] == "plans"
-    assert "Drive → Jarvis 3.0 / plans / plano_semana.md" in result.outcome.voice_summary
+    assert "Drive → R2 / plans / plano_semana.md" in result.outcome.voice_summary
     assert any(v.get("name") == "plano_semana.md" for v in service.store.values())
 
 
@@ -360,8 +360,8 @@ async def test_drive_sync_ensure_folders_creates_full_dedicated_tree() -> None:
     )
     res = await runtime.wait(handle.job_id, timeout=3.0)
     assert res.state == JobState.DONE
-    assert "Jarvis 3.0" in res.outcome.voice_summary
-    assert res.outcome.meta["root_name"] == "Jarvis 3.0"
+    assert "R2" in res.outcome.voice_summary
+    assert res.outcome.meta["root_name"] == "R2"
     root_id = res.outcome.meta["root_id"]
     subs = res.outcome.meta["subfolders"]
     assert set(subs.keys()) == {"memory", "research", "plans", "artifacts"}
@@ -400,9 +400,9 @@ async def test_first_upload_creates_full_tree_and_clamps_unknown_subfolder() -> 
     )
     res = await runtime.wait(handle.job_id, timeout=3.0)
     assert res.state == JobState.DONE
-    assert res.outcome.meta["root_folder_name"] == "Jarvis 3.0"
+    assert res.outcome.meta["root_folder_name"] == "R2"
     assert res.outcome.meta["subfolder"] == "artifacts"
-    assert "Drive → Jarvis 3.0 / artifacts / resumo.md" in res.outcome.voice_summary
+    assert "Drive → R2 / artifacts / resumo.md" in res.outcome.voice_summary
 
     # Tree created: 1 root + 4 subfolders + 1 uploaded file = 6 objects total.
     assert len(service.store) == 6
@@ -411,7 +411,7 @@ async def test_first_upload_creates_full_tree_and_clamps_unknown_subfolder() -> 
         for v in service.store.values()
         if v.get("mimeType") == "application/vnd.google-apps.folder"
     }
-    assert folder_names == {"Jarvis 3.0", "memory", "research", "plans", "artifacts"}
+    assert folder_names == {"R2", "memory", "research", "plans", "artifacts"}
 
     # Uploaded file parent must be the artifacts folder id.
     artifacts_id = next(

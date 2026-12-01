@@ -18,13 +18,15 @@ voice:
     # Set voice_enabled: true only after calibrating headset isolation.
     voice_enabled: false
     required_speech_blocks: 6
-    # Local EchoGuard stop while mic is muted to Live (keeps "Para" working).
-    # Stricter than voice_enabled; does not stream echo upstream.
-    local_stop_enabled: true
+    # Local EchoGuard stop while mic is muted to Live.
+    # OFF by default on open speakers/notebook mic: pure-energy detection without
+    # a local keyword spotter self-interrupts on speaker echo. Use ESC / HUD button
+    # (or enable explicitly when using an acoustically isolated headset).
+    local_stop_enabled: false
     local_stop_blocks: 8
     hotkey_interrupt: "ESC"
     hotkey_mute: "F4"
-    tail_ms: 250
+    tail_ms: 450
     # Never stream mic to Live while Jarvis speaks (avoids Live self-interrupt).
     stream_mic_while_speaking: false
 
@@ -55,5 +57,5 @@ live:
   models:
     - "gemini-3.1-flash-live-preview"
     - "gemini-2.5-flash-native-audio-preview-12-2025"
-  voice_name: "Puck"
+  voice_name: "Charon"
   reply_language: "pt-BR"

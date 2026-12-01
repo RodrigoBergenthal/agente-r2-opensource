@@ -254,7 +254,7 @@ def test_wiring_disconnect_reconnect_and_logs(tmp_path: Path) -> None:
         assert len(logs) == 2
         assert logs[0].speaker == "Você"
         assert logs[0].text == "Status dos jobs"
-        assert logs[1].speaker == "Jarvis"
+        assert logs[1].speaker == "R2"
         assert logs[1].text == "Tudo limpo."
 
         projects = [e for e in bridge.events if isinstance(e, ProjectChanged)]
