@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok**) **ou** Cursor — **uma** micro-fatia docs.  
 **Pré-requisito:** Island MVP FIELD OK + Island Hygiene Audit DONE (2026-11-21). Rodrigo: *"tomorrow we continue; hygiene anything no longer used — past .md prompts etc."*  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Living docs:** `docs/JARVIS_3.0_STATUS.md` · `docs/JARVIS_3.0_ROADMAP.md` · `docs/JARVIS_3.0_DECISOES_ABERTAS.md` · `docs/JARVIS_3.0_PROMPTS_PROXIMA_SESSAO.md`  
 **Intent:** limpar `docs/` — inventário KEEP vs ARCHIVE → mover prompts DONE para `docs/archive/prompts/` (default) **ou** delete se Rodrigo preferir. **Não** apagar sem confirmação explícita do Rodrigo no board.  
 **Escopo:** **docs only**. Não tocar `jarvis3/` salvo um path de doc quebrado (ex. link morto no STATUS). Sem commit unless asked. Opção B.
@@ -14,7 +14,7 @@
 ```text
 MISSÃO (DOC HYGIENE — inventário + archive; NÃO delete sem OK Rodrigo): limpar docs/ de prompts de fatias DONE e mds stale. Default = mover para docs/archive/prompts/ (criar pastas se preciso). Delete só se Rodrigo disser "delete" no board. Sem commit unless asked.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só docs/ (+ docs/archive/...). jarvis2.0/ CONGELADO. jarvis3/ NÃO tocar salvo path de doc quebrado.
 Zero secrets. Sem código de features, OAuth, Colab, Island Coucou-parity nesta sessão.
 

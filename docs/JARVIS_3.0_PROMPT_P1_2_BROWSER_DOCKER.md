@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok**).  
 **Pré-requisito:** P0 Golden Path 8/8 + P1.1/P1.1b Drive ok.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`
 
 ---
 
@@ -11,7 +11,7 @@
 ```text
 MISSÃO (fatia P1.2): implementar browser_control isolado em Docker local atrás do Job Runtime do Jarvis 3.0.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/. jarvis2.0/ CONGELADO (ler como referência, NÃO editar).
 Sem secrets no git/Drive. Sem commit a menos que eu peça.
 Sem Hermes/OpenBot/Calendar/Gmail nesta fatia. Sem mexer em voz/barge-in defaults.

@@ -1,7 +1,7 @@
 # Jarvis 3.0 — Decisões Fechadas (Pronto para Fase 3 / Build P0)
 
 **Data de fechamento:** 2026-11-21  
-**Status:** **APROVADO E FECHADO** pelo Rodrigo Bergenthal. Todas as 8 decisões abertas foram respondidas e travadas para guiar a Fase 3 (Build P0) e as fases seguintes (P1/P2).  
+**Status:** **APROVADO E FECHADO** pelo maintainer. Todas as 8 decisões abertas foram respondidas e travadas para guiar a Fase 3 (Build P0) e as fases seguintes (P1/P2).  
 **Referência:** [JARVIS_3.0_AUDITORIA_2.0.md](./JARVIS_3.0_AUDITORIA_2.0.md) e [JARVIS_3.0_ROADMAP.md](./JARVIS_3.0_ROADMAP.md).
 
 > **Decisões estruturais prévias (travadas na Fase 1/2):** Opção B travada (núcleo novo + portar); Avatar 3D fora do P0 (HUD mínimo sem 3D CPU); `dashboard/` phone adiado no P0; `code_agent` Google-first (`antigravity` preferido, `cursor` fallback atrás do mesmo contrato); conta Google AI Pro como plataforma de recursos.

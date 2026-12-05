@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok** internamente; **uma** micro-fatia).
 **Papel:** implementar. Não é revisão.
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`
 **Decisão:** Rodrigo, 2026-11-30 — não ensinar um jogo, um filme ou um título. Qualquer pergunta tem de ser pesquisada e respondida com o fato que as fontes trouxeram.
 
 ---
@@ -12,7 +12,7 @@
 ```text
 MISSÃO (uma fatia — a voz responde com o fato da pesquisa, não com o título da página): o R2 pesquisa e fala a resposta (nome, data ou número) para qualquer pergunta. Sem commit a menos que o Rodrigo peça.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ uma linha em docs/JARVIS_3.0_STATUS.md quando a fatia fechar). jarvis2.0/ e Jarvis_base/ CONGELADOS.
 
 PROIBIDO: colocar no prompt, no código ou num teste o nome de um jogo, filme ou produto que o Rodrigo perguntou em campo (nada de Sonic, Sega, Final Fantasy, Star Wars, Path of Exile, Trails, Dragon Quest, One Piece). O teste usa um título fictício que só existe no corpo da página falsa. CloakBrowser, stealth, proxy e chave de licença ficam de fora. Não substituas browser_control. Não mandes pesquisa para hermes_squad, openbot_builder, dispatch_team nem docs_bot. Não abras %LOCALAPPDATA%\Jarvis3\secrets\. Testes sem rede real. Sem commit.

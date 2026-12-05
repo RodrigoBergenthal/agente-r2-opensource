@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok**; fatia miúda).  
 **Pré-requisito:** P1.2c em código; smoke voz 2026-11-21 ~21:38 — Bing extract **PASS**; DDG narração **FAIL/odd**.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`
 
 ---
 
@@ -11,7 +11,7 @@
 ```text
 MISSÃO (hotfix P1.2d): corrigir narração de BROWSER_BLOCKED_CAPTCHA no DuckDuckGo — sem culpar o utilizador, sem recusar antes de tentar.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ docs/ STATUS). jarvis2.0/ CONGELADO. Sem commit a menos que eu peça.
 Sem Hermes/Drive/Calendar/Gmail. Sem expandir SERP Bing extract (já PASS em P1.2c).
 

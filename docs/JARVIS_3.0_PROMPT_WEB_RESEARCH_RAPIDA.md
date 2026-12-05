@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok** internamente; **uma** micro-fatia).  
 **Papel:** implementar. Não é revisão.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Decisões:** Rodrigo, 2026-11-30 — CloakBrowser fora. Hermes e OpenBot não cuidam de pesquisa. A melhoria fica em `web_research`.
 
 ---
@@ -12,7 +12,7 @@
 ```text
 MISSÃO (uma fatia — pesquisa web em dois tempos): o Jarvis responde fato atual com uma pesquisa RÁPIDA que já traz fontes, e oferece uma pesquisa PROFUNDA. A profunda só roda se o Rodrigo pedir (ou disser sim). Sem commit a menos que o Rodrigo peça.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ uma linha em docs/JARVIS_3.0_STATUS.md quando a fatia fechar). jarvis2.0/ e Jarvis_base/ CONGELADOS.
 
 PROIBIDO: CloakBrowser, stealth browser, proxy, chave de licença de terceiro. Não substituas o container browser_control. Não mandes pesquisa para hermes_squad, openbot_builder, dispatch_team nem docs_bot. Não abras %LOCALAPPDATA%\Jarvis3\secrets\ nem credenciais. Testes sem rede real (backends falsos). Sem commit.

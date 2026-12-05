@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (swarm ok).  
 **Depois de:** P1.1 OAuth+Drive já em código.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`
 
 ---
 
@@ -11,7 +11,7 @@
 ```text
 MISSÃO (fatia pequena P1.1b): garantir pasta DEDICADA e inequívoca no Google Drive para o Jarvis 3.0, sem misturar com outros ficheiros do Rodrigo.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/. Sem secrets no git/Drive. Sem P1.2 Docker/Hermes. Sem commit a menos que eu peça.
 
 CONTEXTO:

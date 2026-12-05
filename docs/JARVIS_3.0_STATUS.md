@@ -1,7 +1,7 @@
 # Jarvis 3.0 — Status do projeto
 
 **Atualizado:** 2026-11-30  
-**Dono:** Rodrigo Bergenthal  
+**Dono:** —  
 **Assistente:** **R2** (pacote, comando e segredos continuam `jarvis3`, `py -m jarvis3.app`, `%LOCALAPPDATA%\Jarvis3\secrets\`)  
 **Decisão de arquitetura:** Opção B — núcleo novo (`jarvis3/`); `jarvis2.0/` e `Jarvis_base/` congelados  
 **Testes atuais:** **403 passed** (`QT_QPA_PLATFORM=offscreen py -m pytest jarvis3/tests -q`, Python 3.13, 2026-11-30)  
@@ -93,7 +93,7 @@ GEMINI_API_KEY=sua_chave_real_aqui
 ### 3.2 Execução (Headless ou GUI)
 
 ```powershell
-cd "C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0"
+cd "%USERPROFILE%\Desktop\Jarvis 3.0"
 
 # Modo headless (loop asyncio sem janela PyQt6; encerra limpo com Ctrl+C)
 py -m jarvis3.app --headless
@@ -110,7 +110,7 @@ Opções úteis da CLI: `--data-dir <caminho>` (diretório de ledger/telemetria/
 ### 3.3 Executar a suíte de testes (`pytest`)
 
 ```powershell
-cd "C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0"
+cd "%USERPROFILE%\Desktop\Jarvis 3.0"
 $env:QT_QPA_PLATFORM="offscreen"
 py -m pytest jarvis3/tests -v
 ```

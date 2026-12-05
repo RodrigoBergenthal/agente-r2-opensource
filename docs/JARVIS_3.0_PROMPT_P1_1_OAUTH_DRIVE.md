@@ -3,7 +3,7 @@
 **Papel:** Gemini (Neon ou outro) **revisa** a fatia já implementada. Cursor já fechou o código + testes.  
 **Não implementar do zero.** Não abrir P1.2 (Docker/Hermes).
 
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Status:** P1.1 em código · **297 passed** · Golden Path 8/8 aprovado.
 
 ---
@@ -15,7 +15,7 @@ MISSÃO: REVISAR a fatia P1.1 (OAuth Google + Drive Sync) já implementada no Ja
 NÃO reescrevas do zero. NÃO inicies P1.2 Docker/Hermes/Calendar/Gmail.
 Agente único focado (sem swarm).
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 
 O QUE REVISAR:
 - jarvis3/config/google.yaml

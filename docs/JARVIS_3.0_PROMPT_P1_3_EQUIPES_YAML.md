@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok**).  
 **Independente de Docker** — pode correr em paralelo com a instalação do Docker Desktop.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`
 
 ---
 
@@ -11,7 +11,7 @@
 ```text
 MISSÃO (fatia P1.3): plugar equipas externas por YAML no Jarvis 3.0 — adapter HTTP/CLI genérico + mock + docs_bot local. Hermes/OpenBot endpoints reais AINDA NÃO existem (Decisão #5).
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/. jarvis2.0/ congelado (só leitura se preciso).
 Sem secrets no git. Sem commit a menos que eu peça.
 NÃO Docker/browser nesta fatia. NÃO Calendar/Gmail. NÃO mexer em barge-in defaults.

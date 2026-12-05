@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok** internamente; **uma** micro-fatia).  
 **Pré-requisito:** HUD 3.0 mínimo em `jarvis3/hud/` (P0.3+) + contratos `UiEvent`/`UiCommand` + `QtUiBridge` + `HudRuntimeWiring`.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Living docs:** `docs/JARVIS_3.0_STATUS.md` · `docs/JARVIS_3.0_ROADMAP.md` · `docs/JARVIS_3.0_PROMPTS_PROXIMA_SESSAO.md` · `docs/JARVIS_3.0_UI_E_UX.md`  
 **Referência PRIMÁRIA:** [Coucou](https://github.com/Louis-CFM/coucou) — tiny friend no notch/topo; mascote soft (Mochi); vê atividade de agents; approve a partir da ilha; companion ambient — **não** dashboard cheio.  
 **Referência secundária:** screenshot korus-like (cápsula + mascote + grelha) — **forma** só; NÃO clonar Stripe/GitHub/n8n/Vercel.  
@@ -15,7 +15,7 @@
 ```text
 MISSÃO (fatia Dynamic Island Coucou-inspired — research OBRIGATÓRIA + MVP): companion ambient no Windows — soft sticky mascot (squircle/eyes) + pill/island top-center; job/agent activity live; approve/confirm na ilha; hover/expand = logs/detalhes; voz primaria. Reimplementar em jarvis3/hud (PyQt6) reusando EventBus/bridge — NÃO vendor Coucou wholesale. Sem commit unless asked.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ docs/ STATUS / este prompt). jarvis2.0/ CONGELADO.
 Zero secrets. Sem OAuth Google / Drive / Calendar / Colab nesta fatia.
 

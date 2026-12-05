@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok**).  
 **Pré-requisito:** P1.2b em código + smoke voz PASS com notas (2026-11-21).  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`
 
 ---
 
@@ -11,7 +11,7 @@
 ```text
 MISSÃO (hotfix P1.2c): limpar narração em SELECTOR_NOT_FOUND e tornar extract/read de SERP (Bing) fiável na 1ª resposta de voz.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ docs/ STATUS). jarvis2.0/ CONGELADO. Sem commit a menos que eu peça.
 Sem Hermes/Drive/Calendar/Gmail. Sem expandir P1.3.
 

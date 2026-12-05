@@ -2,7 +2,7 @@
 
 **Modelo:** o mais capaz da Anthropic (Opus). Não é swarm.  
 **Papel:** revisar, higienizar só o que estiver claramente solto, e recomendar. Não é uma fatia de funcionalidade nova.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`
 
 Cola o bloco da seção 0 inteiro.
 
@@ -13,7 +13,7 @@ Cola o bloco da seção 0 inteiro.
 ```text
 Você é o revisor do R2, assistente de voz pessoal do Rodrigo, no repositório Jarvis 3.0.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Núcleo vivo: só jarvis3/. jarvis2.0/ e Jarvis_base/ estão CONGELADOS. Não edite, não mova, não “limpe” essas árvores.
 Sem commit. Sem push. Sem abrir segredo.
 

@@ -72,7 +72,7 @@ Decisão travada pelo Rodrigo: o especialista de código (`code_agent`) deve ser
 
 ### 3.1 Estado factual verificado na máquina Windows atual
 
-- **Presente no sistema:** Cursor CLI em `C:\Users\Rodrigo Bergenthal\AppData\Local\cursor-agent\agent.ps1` (já validado diariamente no 2.0 via `actions/cursor_agent.py`).
+- **Presente no sistema:** Cursor CLI em `%LOCALAPPDATA%\cursor-agent\agent.ps1` (já validado diariamente no 2.0 via `actions/cursor_agent.py`).
 - **Ausentes do PATH atual:** `agy` (Antigravity CLI), `gemini` e `docker`.
 - **Disponível oficialmente no ecossistema Antigravity:**
   - **Antigravity Python SDK** (`pip install google-antigravity`): expõe `google.antigravity.Agent`, `LocalAgentConfig` e `CapabilitiesConfig` em `asyncio` nativo.

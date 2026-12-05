@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok** internamente; **uma** micro-fatia).  
 **Pré-requisito:** P1.1/P1.1b OAuth + Drive `drive.file` em código; `include_granted_scopes=true` já no fluxo.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Living docs:** `docs/JARVIS_3.0_STATUS.md` · `docs/JARVIS_3.0_ROADMAP.md` · `docs/JARVIS_3.0_PROMPTS_PROXIMA_SESSAO.md` · `docs/JARVIS_3.0_DECISOES_ABERTAS.md` (#4 incremental, #6 Calendar) · `docs/JARVIS_3.0_GOOGLE_E_CONTAINERS.md` §2.2
 
 ---
@@ -12,7 +12,7 @@
 ```text
 MISSÃO (fatia P1.4 — Workspace opt-in, Calendar-first): alargar o OAuth Google de forma INCREMENTAL para Google Calendar (só esta fatia). Listar eventos por voz + criar evento só após ConfirmPolicy (voz). Sem Gmail. Sem Docs API nova. Sem commit a menos que eu peça.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ docs/ STATUS / este prompt). jarvis2.0/ CONGELADO.
 Zero secrets no git / Drive / ledger. Secrets só em %LOCALAPPDATA%\Jarvis3\secrets\ (oauth_client.json + token.json já definidos no P1.1).
 

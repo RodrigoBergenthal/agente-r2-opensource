@@ -2,7 +2,7 @@
 
 **Quando usar:** Opus 5.5 já shipou o hotfix de TTS picado; Neon **só revisa** (não reimplementa).  
 **Modelo:** Gemini Neon (**swarm ok** para leitura/diff).  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Opção B:** docs + leitura `jarvis3/` — **sem** reescrever a fatia; **sem** `jarvis2.0/` edits; **sem commit** unless asked.  
 **Baseline:** hotfix Opus 2026-11-21 · **337 passed** · STATUS one-liner já regista o patch.  
 **Contexto a anexar (chat novo):** este ficheiro + `docs/JARVIS_3.0_STATUS.md` (linha hotfix áudio TTS).
@@ -14,7 +14,7 @@
 ```text
 MISSÃO (REVIEW ONLY — NÃO reimplementar): rever o hotfix Opus 5.5 de TTS picado no Jarvis 3.0 (SoundDeviceAudioIO playback). Aprovar para smoke de campo OU apontar bugs críticos com patch MÍNIMO. Sem expandir escopo.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ docs STATUS se precisares checkbox). jarvis2.0/ congelado — SÓ LER se precisares comparar intent de playback. Sem secrets. Sem commit a menos que eu peça.
 
 O QUE MUDOU (notas Opus — verifica no código, não assumas):

@@ -1,7 +1,7 @@
 # Jarvis 3.0 — Especificação de UI/UX Mínima (HUD 3.0)
 
 **Data:** 2026-11-21  
-**Base técnica:** [JARVIS_3.0_AUDITORIA_2.0.md](file:///c:/Users/Rodrigo%20Bergenthal/Desktop/Jarvis%203.0/docs/JARVIS_3.0_AUDITORIA_2.0.md) (§4.4 e §6) e `jarvis2.0/Mark-LVI-main/AGENTS.md`.  
+**Base técnica:** [JARVIS_3.0_AUDITORIA_2.0.md](JARVIS_3.0_AUDITORIA_2.0.md) (§4.4 e §6) e `jarvis2.0/Mark-LVI-main/AGENTS.md`.  
 **Decisões travadas aplicadas:**
 - **Opção B:** `ui.py` (7.505 linhas / 324 KB) **não** é portado; o HUD 3.0 nasce novo e modular em `jarvis3/hud/`.
 - **Avatar 3D:** **fora do P0** (sem rasterização 3D em CPU; eventual versão leve fica para P2+, se demandada).

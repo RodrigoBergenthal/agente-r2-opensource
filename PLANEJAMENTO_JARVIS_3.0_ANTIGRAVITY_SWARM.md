@@ -1,7 +1,7 @@
 # Jarvis 3.0 — Brief de planejamento (Antigravity + Gemini Carbon · Swarm)
 
 **Para:** Gemini Carbon (Antigravity)  
-**Dono:** Rodrigo Bergenthal  
+**Dono:** —  
 **Data:** 2026-11-21  
 **Idioma:** português do Brasil (pt-BR)  
 **Decisão de arquitetura (travada):** **Opção B** — núcleo 3.0 novo (voz + orquestrador + jobs + ledger) + **portar** tools/lições do 2.0 uma a uma. Não é fork cosmético do Mark LVI.

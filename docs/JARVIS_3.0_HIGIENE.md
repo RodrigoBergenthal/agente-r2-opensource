@@ -1,7 +1,7 @@
 # Jarvis 3.0 — Plano de Higiene, Corte, Fusão e Padrões de Qualidade
 
 **Data:** 2026-11-21  
-**Base técnica:** [JARVIS_3.0_AUDITORIA_2.0.md](file:///c:/Users/Rodrigo%20Bergenthal/Desktop/Jarvis%203.0/docs/JARVIS_3.0_AUDITORIA_2.0.md) (§2, §3, §4.4, §4.6 e §5).  
+**Base técnica:** [JARVIS_3.0_AUDITORIA_2.0.md](JARVIS_3.0_AUDITORIA_2.0.md) (§2, §3, §4.4, §4.6 e §5).  
 **Decisão travada:** **Opção B** — `jarvis2.0/Mark-LVI-main/` fica congelado como referência e fallback operacional; o Jarvis 3.0 nasce limpo em `jarvis3/` importando apenas peças selecionadas, refatoradas e testadas.
 
 ---
@@ -21,7 +21,7 @@
 | `actions/weather_report.py` | Apenas abre Google em inglês no browser sem retornar texto para voz. | `web_research`. |
 | `actions/flight_finder.py` | Fluxo quebrado (nativo + Playwright), moeda `USD` fixa, `sleep(5)` síncrono bloqueando thread. | `web_research` + `browser_control`. |
 | `actions/youtube_video.py` | Abre `tkinter.simpledialog` em worker thread com Qt ativo (risco direto de freeze/crash, §4.4), `region="TR"` hardcoded e regex HTML frágil. | `web_research` (se transcript for necessário depois, nasce limpo sem `tkinter`). |
-| `ui.py` (7.505 linhas) + `core/avatar.py`, `avatar_mesh.py`, `viseme.py`, `face_model.obj` | Monólito herdado do Mark LVI com avatar 3D rasterizado em CPU (60 Hz), `SYS MONITOR` decorativo, `HueWheel`, typewriter 6 ms e bugs de threading Qt (§4.4, §6). | HUD 3.0 mínimo (`jarvis3/hud/` — ver [JARVIS_3.0_UI_E_UX.md](file:///c:/Users/Rodrigo%20Bergenthal/Desktop/Jarvis%203.0/docs/JARVIS_3.0_UI_E_UX.md)). |
+| `ui.py` (7.505 linhas) + `core/avatar.py`, `avatar_mesh.py`, `viseme.py`, `face_model.obj` | Monólito herdado do Mark LVI com avatar 3D rasterizado em CPU (60 Hz), `SYS MONITOR` decorativo, `HueWheel`, typewriter 6 ms e bugs de threading Qt (§4.4, §6). | HUD 3.0 mínimo (`jarvis3/hud/` — ver [JARVIS_3.0_UI_E_UX.md](JARVIS_3.0_UI_E_UX.md)). |
 | `main.py` (3.376 linhas) + `memory/session_memory.py` (866 linhas) + `actions/_progress.py` | Monólito que bloqueia `_receive_audio` durante tools longas (§4.1), usa `os._exit(0)` (§4.2) e mantém 1 único slot `last_job` com regex hardcoded (`_shaped_plan_facts`). | Núcleo B (`voice/`, `orchestrator/`, `jobs/`, `ledger/`). |
 | `memory/config_manager.py` + `config/api_keys.json` | Mistura segredos (API keys) com preferências de UI, áudio e providers no mesmo JSON. | `.env`/keyring (segredos) + `config/*.yaml` (configuração versionável). |
 | Atalhos cegos em `actions/computer_settings.py` (`new_tab`, `refresh_page`, `close_window`) | Sobrepõem `browser_control` e `agent_desktop` com envio cego de teclas sem verificar janela alvo. | Mantém apenas ações reais de OS (volume, brilho, dark mode, energia/rede com `ConfirmBanner`). |

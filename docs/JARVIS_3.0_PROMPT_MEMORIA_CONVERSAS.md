@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok** internamente; **uma** micro-fatia).  
 **Papel:** implementar. Não é revisão. Não abras OAuth (outro agente).  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Decisões:** Rodrigo, 2026-11-30 — perfil durável + digest automático; Drive `Jarvis 3.0/memory/` é a cópia que o Rodrigo lê; cache local é a mesma árvore.  
 **Living docs:** `docs/JARVIS_3.0_STATUS.md` · `docs/JARVIS_3.0_PROMPTS_PROXIMA_SESSAO.md` · `docs/JARVIS_3.0_GAP_E_PORTO.md` (a linha que cita `long_term.py` está **substituída** pela árvore markdown desta fatia).
 
@@ -13,10 +13,10 @@
 ```text
 MISSÃO (uma fatia — memória de conversas): no Jarvis 3.0, gravar sozinho um digest da sessão e um perfil durável (“lembra que…”). Na sessão Live SEGUINTE, injetar o perfil compacto + os últimos 2–3 digests. Busca de dias antigos e transcrições cruas ficam FORA. Sem commit a menos que o Rodrigo peça.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ uma linha em docs/JARVIS_3.0_STATUS.md quando a fatia fechar). jarvis2.0/ e Jarvis_base/ CONGELADOS — podes LER Jarvis_base/Mark-LVI-main/memory/memory_manager.py só como referência de comportamento. Não copies esse arquivo para jarvis3/. Não cries jarvis3/memory/long_term.py nem long_term.json (não existem; a árvore markdown abaixo substitui o GAP que citava long_term.py).
 
-PROIBIDO: ler, copiar, imprimir ou mover credenciais. Não abras C:\Users\Rodrigo Bergenthal\Desktop\credencias.txt nem %LOCALAPPDATA%\Jarvis3\secrets\ (oauth_client.json, token.json). Outro agente trata o OAuth. Nunca coloques client id, secret ou token em código, teste, log ou doc. Testes não abrem oauth_client.json e não usam rede.
+PROIBIDO: ler, copiar, imprimir ou mover credenciais. Não abras %USERPROFILE%\Desktop\credencias.txt nem %LOCALAPPDATA%\Jarvis3\secrets\ (oauth_client.json, token.json). Outro agente trata o OAuth. Nunca coloques client id, secret ou token em código, teste, log ou doc. Testes não abrem oauth_client.json e não usam rede.
 
 DECISÕES TRAVADAS (Rodrigo, 2026-11-30):
 1) Esta fatia = digest automático no fim da sessão + perfil durável. Injetar perfil + últimos 2–3 digests na PRÓXIMA sessão Live. Fora: busca full-text de dias antigos e transcrição crua no prompt.

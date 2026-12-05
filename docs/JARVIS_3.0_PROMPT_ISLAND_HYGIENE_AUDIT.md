@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok** internamente; **uma** micro-fatia).  
 **Pré-requisito:** Dynamic Island MVP Fatia 1 **FIELD OK** (Rodrigo *"muito bom"*, 2026-11-21; **355 passed**).  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Living docs:** `docs/JARVIS_3.0_STATUS.md` · `docs/JARVIS_3.0_ROADMAP.md` · `docs/JARVIS_3.0_PROMPTS_PROXIMA_SESSAO.md` · `docs/JARVIS_3.0_ISLAND_RESEARCH.md` · `docs/JARVIS_3.0_HIGIENE.md` · `docs/JARVIS_3.0_UI_E_UX.md`  
 **Intent:** análise de código **full-ish** + higiene + fix do teste flaky — **NÃO** expansão Coucou-parity (ticker/approve UX).  
 **Decisão Rodrigo:** próximo Neon paste = este audit; Coucou-parity continua **deferred / sob demanda**.
@@ -14,7 +14,7 @@
 ```text
 MISSÃO (Island hygiene audit — ANALYZE first, then minimal fix): após Dynamic Island MVP Fatia 1 FIELD OK, fazer auditoria de código + higiene do HUD island. NÃO expandir Coucou-parity. Fix OBRIGATÓRIO do teste flaky test_confirm_inline_*. Patches mínimos só para issues reais. Sem commit unless asked.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ (+ docs/ STATUS / este prompt / relatório). jarvis2.0/ CONGELADO — zero edits.
 Zero secrets. Sem Google OAuth / Drive / Calendar / Colab / Coucou feature fatia nesta sessão.
 Baseline: 355 passed · QT_QPA_PLATFORM=offscreen · FIELD OK visual (Rodrigo "muito bom").

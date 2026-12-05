@@ -48,7 +48,7 @@ teams:
       cursor:
         transport: "cli_subprocess"
         command: "powershell.exe"
-        script_path: "${CURSOR_AGENT_PS1:-C:/Users/Rodrigo Bergenthal/AppData/Local/cursor-agent/agent.ps1}"
+        script_path: "${CURSOR_AGENT_PS1:-}"
         ask_model: "composer-2.5-fast"
     notify: "voice+hud"
 

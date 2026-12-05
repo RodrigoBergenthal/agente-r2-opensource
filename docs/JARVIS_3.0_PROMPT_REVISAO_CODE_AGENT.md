@@ -3,7 +3,7 @@
 **Quando usar:** ask simples (“arquivo principal”) fica `RUNNING` minutos só com `[antigravity] Iniciando 'ask'…`, HUD sem progresso real, Live OFFLINE.  
 **Modelo:** Gemini / Antigravity (Medium ou Orchestrator + workers). Swarm **só nesta fatia**.  
 **Contexto a anexar (se chat novo):** este ficheiro + `docs/JARVIS_3.0_STATUS.md` + `docs/JARVIS_3.0_ROADMAP.md` §4 (Golden Path #1/#2/#7).  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Estado baseline:** P0.1–P0.6 em código · **236 passed** · `jarvis2.0/` congelado · Opção B (`jarvis3/`).
 
 ---
@@ -13,7 +13,7 @@
 ```text
 MISSÃO (fatia ÚNICA): diagnosticar + corrigir o path code_agent do Jarvis 3.0 que trava / fica inaceitavelmente lento no ask.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/. jarvis2.0/ congelado. Sem secrets. Sem commit a menos que eu peça.
 
 EVIDÊNCIA DE CAMPO (HUD, 2026-11-21 ~19:11–19:14):

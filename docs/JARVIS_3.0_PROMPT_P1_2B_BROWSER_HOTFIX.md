@@ -1,7 +1,7 @@
 # Jarvis 3.0 — Prompt P1.2b: hotfix browser_control (fila / timeout / cancel)
 
 **Modelo:** Gemini Neon (**swarm ok**).  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`
 
 ---
 
@@ -10,7 +10,7 @@
 ```text
 MISSÃO (hotfix P1.2b): corrigir browser_control após testes reais do Rodrigo — filas eternas, fill em site sem busca, cancel confuso, timeouts longos.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/. containers/browser + adapters/browser_control. Sem Hermes/Drive/Calendar. Sem commit a menos que eu peça.
 
 EVIDÊNCIA DE CAMPO:

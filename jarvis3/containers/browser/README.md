@@ -97,7 +97,7 @@ Esperado no fill: `Filled 'textarea[name=q]'` (ou `#searchbox_input`). Se cair e
 
 > **Lembrete:** reconstrua após mudar `server.py` / `selector_fallbacks.py`:
 > ```powershell
-> docker compose -f "C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0\jarvis3\containers\browser\docker-compose.yml" up -d --build
+> docker compose -f "%USERPROFILE%\Desktop\Jarvis 3.0\jarvis3\containers\browser\docker-compose.yml" up -d --build
 > ```
 
 ### 4. Via voz no Jarvis 3.0

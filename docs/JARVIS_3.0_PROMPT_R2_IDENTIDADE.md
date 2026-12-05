@@ -2,7 +2,7 @@
 
 **Modelo:** Gemini Neon (**swarm ok** internamente; **uma** micro-fatia).  
 **Papel:** implementar. Não é revisão.  
-**Workspace:** `C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0`  
+**Workspace:** `%USERPROFILE%\Desktop\Jarvis 3.0`  
 **Decisões:** Rodrigo, 2026-11-30 — o assistente se chama **R2**, voz madura, jeito Jarvis do filme + Alfred. Menções que ele ou o Rodrigo leem deixam de dizer Jarvis. O pacote Python `jarvis3` não se renomeia nesta fatia.
 
 ---
@@ -12,7 +12,7 @@
 ```text
 MISSÃO (uma fatia — identidade R2): o assistente passa a se chamar R2, com voz mais grave e personalidade madura (Jarvis do Homem de Ferro + Alfred). Onde o texto é visto ou falado, “Jarvis” vira R2. Sem commit a menos que o Rodrigo peça.
 
-Workspace: C:\Users\Rodrigo Bergenthal\Desktop\Jarvis 3.0
+Workspace: %USERPROFILE%\Desktop\Jarvis 3.0
 Opção B: só jarvis3/ e os testes que assertam a string falada/HUD/Drive. jarvis2.0/ e Jarvis_base/ CONGELADOS — não apagues nem renomeies essas pastas. O nome Jarvis lá é o legado, não o assistente.
 
 NÃO RENOMEAR (quebra o app ou o login):
